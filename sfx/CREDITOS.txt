@@ -1,0 +1,168 @@
+Efectos de sonido grabados de la Mesa de rol con DM IA
+Todos son grabaciones de Freesound.org con licencia CC0 (dominio público).
+Recortados, pasados a mono y nivelados para la web.
+
+alas1.mp3 <- https://freesound.org/s/386706/  «wings flapping.wav» de tommy_mooney
+alas2.mp3 <- https://freesound.org/s/389633/  «Wing Flap 2.wav» de _stubb
+antorcha1.mp3 <- https://freesound.org/s/249809/  «Waving Torch.wav» de spookymodem
+antorcha2.mp3 <- https://freesound.org/s/479338/  «Torch.wav» de DanielVega
+arana.mp3 <- https://freesound.org/s/266014/  «Fast Crawling Bu» de dasrealized
+batalla1.mp3 <- https://freesound.org/s/175950/  «SwordBattle1.wav» de freefire66
+batalla2.mp3 <- https://freesound.org/s/568790/  «sword against sword.wav» de Fenodyrie
+bola_fuego1.mp3 <- https://freesound.org/s/186932/  «fire_explosion.wav» de ReadeOnly
+bola_fuego2.mp3 <- https://freesound.org/s/267887/  «Short-Fireball-Woosh.flac» de wjl
+bola_fuego3.mp3 <- https://freesound.org/s/431174/  «Fireball Explosion.wav» de Blankened
+bola_fuego4.mp3 <- https://freesound.org/s/522705/  «Fireball, Woosh, Pass, fast» de julianmateo_
+buho1.mp3 <- https://freesound.org/s/465697/  «Owl Hoot» de Breviceps
+buho2.mp3 <- https://freesound.org/s/398734/  «owl.wav» de Anthousai
+caballos1.mp3 <- https://freesound.org/s/175356/  «Horse Galloping.wav» de Max_Headroom
+caballos2.mp3 <- https://freesound.org/s/165532/  «SRS_Foley_Horse_Galloping.wav» de StephenSaldanha
+cadenas1.mp3 <- https://freesound.org/s/370877/  «Chains.wav» de cribbler
+cadenas2.mp3 <- https://freesound.org/s/345070/  «CHAIN &amp; LOCK ON FENCE SOUND.wav» de metrostock99
+campana1.mp3 <- https://freesound.org/s/76405/  «Old Church Bell.wav» de dsp9000
+campana2.mp3 <- https://freesound.org/s/378799/  «BELL.wav» de kgeshev
+canon.mp3 <- https://freesound.org/s/448002/  «cannon.mp3» de Kneeling
+cerradura1.mp3 <- https://freesound.org/s/208805/  «Unlocking Door» de Buldfot
+cerradura2.mp3 <- https://freesound.org/s/418846/  «Key Twist in lock» de KieranKeegan
+cerradura3.mp3 <- https://freesound.org/s/146348/  «Door - Metal Grate, Lock/Unlock» de colinpoh
+chapoteo1.mp3 <- https://freesound.org/s/442773/  «Big Water Splash» de qubodup
+chapoteo2.mp3 <- https://freesound.org/s/398032/  «Splash» de swordofkings128
+chapoteo3.mp3 <- https://freesound.org/s/212143/  «SPLASH (by blaukreuz)» de qubodup
+cofre1.mp3 <- https://freesound.org/s/202092/  «Chest Opening.wav» de spookymodem
+cofre2.mp3 <- https://freesound.org/s/771164/  «Treasure Chest Open» de steprock
+cofre3.mp3 <- https://freesound.org/s/573654/  «Wooden Chest Open.wav» de The_Frisbee_of_Peace
+cristal1.mp3 <- https://freesound.org/s/221528/  «Glass Break» de unfa
+cristal2.mp3 <- https://freesound.org/s/244238/  «Glass Smash.wav» de chewiesmissus
+cristal3.mp3 <- https://freesound.org/s/202093/  «Bottle Shattering.wav» de spookymodem
+cuerno1.mp3 <- https://freesound.org/s/539956/  «war horn.wav» de adharca
+cuerno2.mp3 <- https://freesound.org/s/482686/  «War Horn Blast» de jocmusic
+cuervo1.mp3 <- https://freesound.org/s/75162/  «crow.wav» de nigelcoop
+cuervo2.mp3 <- https://freesound.org/s/56234/  «Crows_02.wav» de Q.K.
+curacion1.mp3 <- https://freesound.org/s/562292/  «Heal - Rpg» de colorsCrimsonTears
+curacion2.mp3 <- https://freesound.org/s/635330/  «Healing.mp3» de kdemani
+derribar_puerta.mp3 <- https://freesound.org/s/160213/  «Kicking/Forcing/Breaking Wooden Door» de qubodup
+derrumbe1.mp3 <- https://freesound.org/s/567249/  «Bricks/Stones/Rocks/Gravel Falling» de iwanPlays
+derrumbe2.mp3 <- https://freesound.org/s/336023/  «Rocks.wav» de adamgryu
+derrumbe3.mp3 <- https://freesound.org/s/202098/  «Falling Rock.wav» de spookymodem
+desenvainar1.mp3 <- https://freesound.org/s/320521/  «Unsheathed blade» de deleted_user_2906614
+desenvainar2.mp3 <- https://freesound.org/s/107589/  «unsheath_sword.wav» de Qat
+desenvainar3.mp3 <- https://freesound.org/s/581594/  «Sword draw unsheathe» de SamsterBirdies
+dragon1.mp3 <- https://freesound.org/s/85568/  «DRAGON_ROAR.wav» de JoelAudio
+dragon2.mp3 <- https://freesound.org/s/320345/  «Dino Hiss Dragon Roar» de 999999990
+dragon3.mp3 <- https://freesound.org/s/145729/  «Dragon Roar» de frasbr
+escudo1.mp3 <- https://freesound.org/s/370203/  «shield guard» de nekoninja
+escudo2.mp3 <- https://freesound.org/s/371353/  «Iron Hits.wav» de Mrthenoronha
+espadas1.mp3 <- https://freesound.org/s/471095/  «Sword clash 1.wav» de spycrah
+espadas2.mp3 <- https://freesound.org/s/440069/  «Sword block combo.wav» de ethanchase7744
+espadas3.mp3 <- https://freesound.org/s/326868/  «Sword_Clash (7).wav» de JohnBuhr
+explosion1.mp3 <- https://freesound.org/s/235968/  «Explosion_01.wav» de tommccann
+explosion2.mp3 <- https://freesound.org/s/47252/  «bad explosion» de deleted_user_364925
+explosion3.mp3 <- https://freesound.org/s/255111/  «Cinematic_Boom_Rhapsodize.wav» de rhapsodize
+fantasma1.mp3 <- https://freesound.org/s/643741/  «Ghostly Moan.mp3» de SnowFightStudios
+fantasma2.mp3 <- https://freesound.org/s/473525/  «groan.mp3» de Kneeling
+fantasma3.mp3 <- https://freesound.org/s/204963/  «Scary_Breath.wav» de titsher
+flecha1.mp3 <- https://freesound.org/s/410751/  «Arrow strike.mp3» de plantmonkey
+flecha2.mp3 <- https://freesound.org/s/384919/  «Crossbow Firing and Hitting Target» de Ali_6868
+fuego1.mp3 <- https://freesound.org/s/508110/  «fire ambience, flames, crackles, pops, burning» de ahriik
+fuego2.mp3 <- https://freesound.org/s/563764/  «bonfire flames sizzling» de florianreichelt
+gigante.mp3 <- https://freesound.org/s/458051/  «Giant Walking Fast.wav» de facklere
+goblin1.mp3 <- https://freesound.org/s/202096/  «Goblin Cackle.wav» de spookymodem
+goblin2.mp3 <- https://freesound.org/s/205751/  «Imp Laugh» de scorpion67890
+golpe1.mp3 <- https://freesound.org/s/104183/  «punch.wav» de Ekokubza123
+golpe2.mp3 <- https://freesound.org/s/390462/  «Punch in the face» de Huminaatio
+gong1.mp3 <- https://freesound.org/s/121800/  «gong.WAV» de BOSS MUSIC
+gong2.mp3 <- https://freesound.org/s/207167/  «spooky gong.wav» de Logicogonist
+gotas1.mp3 <- https://freesound.org/s/351623/  «Water Drops.wav» de ReiyaManor
+gotas2.mp3 <- https://freesound.org/s/234554/  «Dripping water» de Electroviolence
+grito1.mp3 <- https://freesound.org/s/235592/  «Girl_Scream.wav» de tcrocker68
+grito2.mp3 <- https://freesound.org/s/416838/  «Grunt2 - Death Pain.wav» de tonsil5
+grito3.mp3 <- https://freesound.org/s/485802/  «scream14.mp3» de Grez1
+herreria1.mp3 <- https://freesound.org/s/270588/  «Anvil Hit 2» de michorvath
+herreria2.mp3 <- https://freesound.org/s/270589/  «Anvil Hit 1» de michorvath
+hielo1.mp3 <- https://freesound.org/s/396447/  «Freezing HZA» de hz37
+hielo2.mp3 <- https://freesound.org/s/685253/  «Freeze sound effect FX» de antonsoederberg
+insectos1.mp3 <- https://freesound.org/s/164486/  «Wasps.wav» de deleted_user_2104797
+insectos2.mp3 <- https://freesound.org/s/421726/  «Bees swarming» de Frederik_Sunne
+latido1.mp3 <- https://freesound.org/s/273150/  «Heart Beating» de michorvath
+latido2.mp3 <- https://freesound.org/s/249716/  «SLOW HEARTBEAT» de daandraait
+libro1.mp3 <- https://freesound.org/s/397548/  «Page Turn 01» de LilMati
+libro2.mp3 <- https://freesound.org/s/172304/  «BookPageShuffle» de Tomoyo Ichijouji
+libro3.mp3 <- https://freesound.org/s/457767/  «turnPage.mp3» de partheeban
+llamar.mp3 <- https://freesound.org/s/268500/  «door_knock.wav» de wjtaylor
+llaves1.mp3 <- https://freesound.org/s/390324/  «Keys jingling» de Lightnessko
+llaves2.mp3 <- https://freesound.org/s/267711/  «Picking Up Keys» de WeeJee_vdH
+lobo1.mp3 <- https://freesound.org/s/342204/  «Beast Snarling» de Christopherderp
+lobo2.mp3 <- https://freesound.org/s/42201/  «snarl.wav» de SmallQuadruped
+lobos1.mp3 <- https://freesound.org/s/398430/  «Wolf howl» de NaturesTemper
+lobos2.mp3 <- https://freesound.org/s/378334/  «Howling wolves» de Kingcornz
+madera_rota1.mp3 <- https://freesound.org/s/66780/  «Crate Break 4.wav» de kevinkace
+madera_rota2.mp3 <- https://freesound.org/s/66772/  «Barrel Break 4.wav» de kevinkace
+madera_rota3.mp3 <- https://freesound.org/s/164472/  «Crack of branch 3.wav» de deleted_user_2104797
+magia1.mp3 <- https://freesound.org/s/264981/  «SFX Magic» de renatalmar
+magia2.mp3 <- https://freesound.org/s/406063/  «Magic Strike.wav» de Aleks41
+magia3.mp3 <- https://freesound.org/s/249817/  «Magic Missiles.wav» de spookymodem
+magia_oscura1.mp3 <- https://freesound.org/s/527636/  «Demonic Anger, Dark Spell» de LilMati
+magia_oscura2.mp3 <- https://freesound.org/s/657653/  «Black Portal - Dark Dimension Rift» de LilMati
+monedas1.mp3 <- https://freesound.org/s/443334/  «MONEY_001.wav» de rolandseer
+monedas2.mp3 <- https://freesound.org/s/338260/  «Money Bag» de PhilSavlem
+monedas3.mp3 <- https://freesound.org/s/17502/  «Coin dropping.wav» de Jace
+muerte_monstruo1.mp3 <- https://freesound.org/s/276577/  «Dragons Dying Breath» de MickBoere
+muerte_monstruo2.mp3 <- https://freesound.org/s/559621/  «monster_sound_medium_death.wav» de Leadstarson
+muerte_monstruo3.mp3 <- https://freesound.org/s/407474/  «enemy death.mp3» de Loyalty_Freak_Music
+multitud1.mp3 <- https://freesound.org/s/424790/  «Crowded street at medieval market» de bolkmar
+multitud2.mp3 <- https://freesound.org/s/244947/  «People  02.wav» de VKProduktion
+ogro1.mp3 <- https://freesound.org/s/444445/  «Demon Growl for Halloween Spooky Creepy Scary Monster Ghoul Ghost Sounds» de Voices_Of_Marz
+ogro2.mp3 <- https://freesound.org/s/868444/  «Various growls &amp; roars for monster or beast enemies attacking or taking damage in CRPG game» de randbsoundbites
+pasos1.mp3 <- https://freesound.org/s/521590/  «Hiking Boot Footsteps on Stone» de Fission9
+pasos2.mp3 <- https://freesound.org/s/813622/  «Footsteps - Stone, Rock, Concrete, Cement» de SecureSubset
+pasos_armadura.mp3 <- https://freesound.org/s/649785/  «Metallic Walk Reverb» de Khaotix523
+perro1.mp3 <- https://freesound.org/s/386766/  «Dog_Barking.wav» de ken788
+perro2.mp3 <- https://freesound.org/s/332176/  «Dog_Bark_Agressive.wav» de ivolipa
+pocion1.mp3 <- https://freesound.org/s/320139/  «Drink Sip and Swallow» de OwlStorm
+pocion2.mp3 <- https://freesound.org/s/133977/  «Gulp.mp3» de EchoCinematics
+portazo1.mp3 <- https://freesound.org/s/266682/  «door_close» de wjtaylor
+portazo2.mp3 <- https://freesound.org/s/571797/  «Door slamming hard» de NachtmahrTV
+portazo3.mp3 <- https://freesound.org/s/48980/  «Metal Door Slam_SoundSmith.wav» de Lunardrive
+puerta1.mp3 <- https://freesound.org/s/125957/  «Opening a creaking door» de Ryding
+puerta2.mp3 <- https://freesound.org/s/219492/  «Door - Creak 02.wav» de JarredGibb
+puerta3.mp3 <- https://freesound.org/s/390323/  «Creaking» de Lightnessko
+puerta_piedra1.mp3 <- https://freesound.org/s/243699/  «Hidden Wall Opening» de ertfelda
+puerta_piedra2.mp3 <- https://freesound.org/s/352829/  «Tomb Door Open, Stone Scrape» de Kinoton
+ratas1.mp3 <- https://freesound.org/s/288941/  «rat-squeak.wav» de toefur
+ratas2.mp3 <- https://freesound.org/s/536753/  «Rat.ogg» de egomassive
+rayo1.mp3 <- https://freesound.org/s/475094/  «thunder3.ogg» de Josh74000MC
+rayo2.mp3 <- https://freesound.org/s/195439/  «strike 3 sec.wav» de Littlebrojay
+relincho1.mp3 <- https://freesound.org/s/269571/  «horse neigh shortened.wav» de shadoWisp
+relincho2.mp3 <- https://freesound.org/s/826753/  «Renill de cavall / Horse Neigh» de Salsero_classic
+risa_malvada1.mp3 <- https://freesound.org/s/646307/  «Evil Laugh_1.wav» de NinjaSharkStudios
+risa_malvada2.mp3 <- https://freesound.org/s/237984/  «witch (laughing).wav» de ZyryTSounds
+risa_malvada3.mp3 <- https://freesound.org/s/417826/  «Witch Cackle» de AntumDeluge
+rugido1.mp3 <- https://freesound.org/s/398908/  «Monster Roar 2.wav» de quadraslayer
+rugido2.mp3 <- https://freesound.org/s/476083/  «cloverfield roar.wav» de icyjim
+serpiente1.mp3 <- https://freesound.org/s/540162/  «Snake hissing.mp3» de schreibsel
+serpiente2.mp3 <- https://freesound.org/s/553374/  «Snake Hiss» de xoiziox
+susurros1.mp3 <- https://freesound.org/s/234044/  «Creepy Whispering» de RaspberryTickle
+susurros2.mp3 <- https://freesound.org/s/193812/  «Four_Voices_Whispering_6.wav» de geoneo0
+taberna1.mp3 <- https://freesound.org/s/326313/  «Tavern_Ambience_Inside_Laughter.WAV» de ivolipa
+taberna2.mp3 <- https://freesound.org/s/695295/  «Pirate Tavern» de brunoboselli
+tajo1.mp3 <- https://freesound.org/s/367182/  «swing.mp3» de GaussTheWizard
+tajo2.mp3 <- https://freesound.org/s/507466/  «Clean fast Swoosh.aiff» de Danjocross
+tajo3.mp3 <- https://freesound.org/s/60024/  «swosh swinging sword 37.flac» de qubodup
+tambores1.mp3 <- https://freesound.org/s/209546/  «warriordrums.wav» de Sclolex
+tambores2.mp3 <- https://freesound.org/s/342465/  «Tribe Drum Loop» de PearceWilsonKing
+teletransporte1.mp3 <- https://freesound.org/s/150950/  «teleport.mp3» de outroelison
+teletransporte2.mp3 <- https://freesound.org/s/512217/  «Poof in cloud» de Mateusz_Chenc
+terremoto1.mp3 <- https://freesound.org/s/222521/  «Cracking Earthquake (cracking soil, cracking stone)» de uagadugu
+terremoto2.mp3 <- https://freesound.org/s/258341/  «Rumble · fade in 10s» de unfa
+trampa1.mp3 <- https://freesound.org/s/278203/  «Bear Trap» de ThePriest909
+trampa2.mp3 <- https://freesound.org/s/752067/  «Mechanism Activation Sequence» de qubodup
+trueno1.mp3 <- https://freesound.org/s/399656/  «sfx_thunder blast.wav» de bajko
+trueno2.mp3 <- https://freesound.org/s/244053/  «Thunder.ogg» de lennyboy
+trueno3.mp3 <- https://freesound.org/s/74892/  «lightning strike.wav» de parnellij
+viento1.mp3 <- https://freesound.org/s/146932/  «Wind Gust» de crashoverride6
+viento2.mp3 <- https://freesound.org/s/400992/  «Winter Winds» de UrsaDaBear
+zombi1.mp3 <- https://freesound.org/s/463721/  «Burp Monster Zombie groan moan» de EricsSoundschmiede
+zombi2.mp3 <- https://freesound.org/s/193759/  «Zombie» de nanity05
+zombi3.mp3 <- https://freesound.org/s/244320/  «groaning.mp3» de Philip_Daniels
+
+ui_*.mp3 <- SoundWeaver (licencia MIT, sonidos incluidos y libres de derechos): message-incoming-pop, notification-gentle-bell, xp-up, level-up, achievement, error-soft-thud.
