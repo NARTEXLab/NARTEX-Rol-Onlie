@@ -148,16 +148,34 @@ async function callDM(body) {
   if (!r.ok) throw Object.assign(new Error(j.error || ('IA ' + r.status)), { code: j.code || (r.status === 429 ? 'rate_limited' : 'error') });
   return j;
 }
+function fixSchema(sc) {
+  const f = x => {
+    if (Array.isArray(x)) return x.map(f);
+    if (!x || typeof x !== 'object') return x;
+    const o = {};
+    for (const [k, v] of Object.entries(x)) {
+      if (['additionalProperties', '$schema', 'default', 'examples', 'minimum', 'maximum', 'minLength', 'maxLength', 'pattern', 'format', 'minItems', 'maxItems'].includes(k) && typeof v !== 'object') continue;
+      o[k] = f(v);
+    }
+    if (Array.isArray(o.type)) o.type = o.type.find(t => t !== 'null') || 'string';
+    if (o.type === 'array' && !o.items) o.items = { type: 'string' };
+    if (o.type === 'object' && !o.properties) o.properties = {};
+    if (Array.isArray(o.enum)) { o.enum = o.enum.map(String); o.type = 'string'; }
+    if (Array.isArray(o.required) && o.properties) o.required = o.required.filter(k => k in o.properties);
+    return o;
+  };
+  return f(sc || { type: 'object', properties: {} });
+}
 async function sample(input, opts = {}) {
   const msgs = [];
   if (typeof input === 'string') msgs.push({ role: 'user', content: input });
   else for (const m of input) msgs.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: typeof m.content === 'string' ? m.content : JSON.stringify(m.content) });
   if (opts.images?.length) { const im = []; for (const b of opts.images) im.push(await b64(b)); msgs[msgs.length - 1].images = im; }
   const tools = opts.tools || [], byName = Object.fromEntries(tools.map(t => [t.name, t]));
-  const spec = tools.map(t => ({ name: t.name, description: t.description, inputSchema: t.inputSchema }));
+  const spec = tools.map(t => ({ name: t.name, description: t.description, inputSchema: fixSchema(t.inputSchema) }));
   let full = '';
   for (let step = 0; step < 10; step++) {
-    const r = await callDM({ messages: msgs, system: opts.system, tools: spec, json: !!opts.json, tier: /lite|fast|small|haiku/i.test(opts.modelTier || '') ? 'lite' : 'main' });
+    const r = await callDM({ messages: msgs, system: opts.system, tools: spec, json: !!opts.json, maxTokens: opts.json ? 16384 : 8192, tier: /lite|fast|small|haiku/i.test(opts.modelTier || '') ? 'lite' : 'main' });
     if (r.text) { full += (full && !full.endsWith('\n') ? '\n\n' : '') + r.text; try { opts.onText?.({ text: full }); } catch (e) {} }
     if (!r.calls?.length) return { text: full || r.text || '', provider: r.provider };
     msgs.push({ role: 'assistant', content: r.text || '', calls: r.calls });
