@@ -169,7 +169,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
   <div class="card dmonly"><h3>Invitar jugadores</h3><p class="sub" style="font-size:13px;margin:4px 0 8px">Envía este enlace. Cada uno se crea su perfil solo, tú aceptas su entrada, elige su personaje y aparece conectado.</p><div id="invite"></div></div>
   <div class="card dmonly"><h3>Jugadores IA</h3><div id="aiList" style="display:grid;gap:8px;margin-top:10px"></div></div>
   <div class="card dmonly"><h3>Combate</h3><p style="font-size:14px;color:var(--mute);margin:6px 0 8px">Tira la iniciativa de todos los que están en el tablero (o de todo el grupo si no hay mapa).</p><button id="bCombat" style="width:100%">Iniciar combate</button></div>
-  <div class="card"><h3>Ambiente</h3><div id="ambBtns" class="amb dmonly"></div><label for="ambVol">Volumen</label><input id="ambVol" type="range" min="0" max="100" value="60" style="padding:0"><p id="ambHint" class="dmonly" style="font-size:13px;color:var(--mute);margin:6px 0 0"></p></div>
+  <div class="card dmonly"><h3>Ambiente</h3><div id="ambBtns" class="amb dmonly"></div><input id="ambVol" type="range" min="0" max="100" value="60" style="display:none" aria-hidden="true" tabindex="-1"><p id="ambHint" class="dmonly" style="font-size:13px;color:var(--mute);margin:6px 0 0"></p></div>
   <div class="card dmonly"><h3>Sesión</h3><p id="sessInfo" style="font-size:14px;color:var(--mute)"></p><button id="bClose" style="width:100%">Cerrar sesión y resumir</button></div>
  </aside>
 </main>
@@ -4236,7 +4236,8 @@ function renderSettings(){const el=$('#vSet');if(!el||el.classList.contains('hid
  const human=S.camp?.dmMode==='humano';$('#sDmIa').checked=!human;$('#sFree').checked=!!curSess()?.freeRolls;try{renderNarr()}catch(_){}}
 $('#setSound').addEventListener('change',()=>$('#bSound').click());
 $('#setVoice').addEventListener('change',()=>$('#bVoice').click());
-$('#setVol').addEventListener('input',e=>{$('#ambVol').value=e.target.value;$('#ambVol').dispatchEvent(new Event('input'))});
+$('#setVol').addEventListener('input',e=>{$('#ambVol').value=e.target.value;$('#ambVol').dispatchEvent(new Event('input'));try{ls.set('dnd-ambvol',e.target.value)}catch(_){}});
+try{const _av=ls.get('dnd-ambvol');if(_av!=null&&_av!=='')$('#ambVol').value=_av}catch(_){}
 $('#setSfxVol').addEventListener('input',e=>{ls.set('dnd-sfxvol',e.target.value);if(SFXOUT)SFXOUT.gain.value=mix().sfx*sfxLocal()});
 $('#setSfxVol').addEventListener('change',()=>{try{if(soundOn)playSfx('monedas')}catch(_){}});
 $('#setZoom').addEventListener('change',e=>{PREF.zoom=+e.target.value;ls.set('dnd-zoom',String(PREF.zoom));applyPrefs()});
