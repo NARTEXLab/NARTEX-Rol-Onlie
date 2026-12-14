@@ -143,8 +143,16 @@ window.nartexAssetUrl = id => id ? `${CFG.url}/storage/v1/object/public/assets/$
 const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
 async function callDM(body) {
   const s = (await sb.auth.getSession()).data.session;
-  const r = await fetch(CFG.url + '/functions/v1/'+(CFG.fn||'dm'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: CFG.key }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({}));
+  let r, j;
+  for (let n = 0; n < 3; n++) {
+    try {
+      r = await fetch(CFG.url + '/functions/v1/'+(CFG.fn||'dm'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: CFG.key }, body: JSON.stringify(body) });
+      j = await r.json().catch(() => ({}));
+      if (r.ok || (r.status < 500 && r.status !== 429 && j.code !== 'rate_limited')) break;
+    } catch (e) { r = null; j = { error: 'Sin conexión con la IA' }; }
+    if (n < 2) await new Promise(ok => setTimeout(ok, 2000 * (n + 1)));
+  }
+  if (!r) throw Object.assign(new Error(j.error), { code: 'network' });
   if (!r.ok) throw Object.assign(new Error(j.error || ('IA ' + r.status)), { code: j.code || (r.status === 429 ? 'rate_limited' : 'error') });
   return j;
 }

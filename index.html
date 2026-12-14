@@ -4746,7 +4746,7 @@ $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
   if(!o||typeof o!=='object')throw new Error('vacío');
   fillFrom(o);$$('#fPc details').forEach(d=>d.open=true);
   const others=Array.isArray(o.others)?o.others.filter(Boolean).map(String):[];m.textContent=`Hoja importada${newImg?' con su retrato':''}. Revisa los datos y pulsa Guardar.${newSheet?.length?' La hoja original se guarda con el personaje para consultarla cuando quieras.':''}`+(others.length?` En el archivo también hay: ${others.join(', ')}. Si querías otro, escribe su nombre en «Nombre» y vuelve a importar.`:'');
- }catch(err){m.textContent=err?.code==='rate_limited'?'Has llegado al límite de uso de la IA por ahora. Prueba en un rato.':'No he podido leer la hoja. Prueba con otro archivo o rellénala a mano.'}
+ }catch(err){m.textContent=err?.code==='rate_limited'?'Has llegado al límite de uso de la IA por ahora. Prueba en un rato.':'No he podido leer la hoja'+(err&&err.message?' ('+String(err.message).slice(0,90)+')':'')+'. Vuelve a intentarlo, prueba con otro archivo o rellénala a mano.'}
  finally{$('#bImp').disabled=false}});
 $('#fPc').addEventListener('submit',async e=>{e.preventDefault();if(!db)return;const AC=pcMode==='acct';
  const old=(AC?S.roster:S.chars).find(c=>c.id===editId);
