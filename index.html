@@ -2850,15 +2850,21 @@ function wsKeepAlive(on){clearInterval(wsKeep);if(on&&WS)wsKeep=setInterval(()=>
 /* ---------- lector del narrador: frases, pausa real, barra para avanzar, voz en directo ---------- */
 let RD=null,rdSeq=0;let lastSay='';
 const vPausedGet=()=>!!RD?.paused;
-function mergeShort(arr){const o=[];for(const c of arr){const p=o[o.length-1];if(p&&p.vo===c.vo&&(c.t.length<70||p.t.length<40||/^[^\p{L}]*\p{L}+[^\p{L}]*$/u.test(c.t))&&(p.t.length+c.t.length)<320){p.t=p.t+(/^[,;:.!?…]/.test(c.t)?'':' ')+c.t;p.para=c.para;p.sfx=p.sfx.concat(c.sfx||[]);p.after=(p.after||[]).concat(c.after||[])}else o.push(c)}return o}
+function mergeShort(arr){const o=[];for(const c of arr){const p=o[o.length-1];if(p&&p.vo===c.vo&&(c.t.length<70||p.t.length<40||/^[^\p{L}]*\p{L}+[^\p{L}]*$/u.test(c.t))&&(p.t.length+c.t.length)<320){const pl=p.t.length*55+60;p.t=p.t+(/^[,;:.!?…]/.test(c.t)?'':' ')+c.t;p.para=c.para;p.after=(p.after||[]).concat((c.sfx||[]).map(x=>Object.assign({},x,{dly:pl})),(c.after||[]).map(x=>Object.assign({},x,{dly:(x.dly!=null?x.dly:c.t.length*55)+pl})))}else o.push(c)}return o}
 function chunkText(raw){const segs=npcSegs(raw);if(!segs.some(x=>x.npc))return chunkText0(raw);const all=[];let orphan=[];
  for(const sg of segs){const r=chunkText0(sg.t);if(!r.chunks.length){if(all.length)all[all.length-1].after.push(...r.orphan);else orphan.push(...r.orphan);continue}
   const vo=sg.npc?npcVoice(sg.npc):null;r.chunks.forEach(c=>c.vo=vo);if(orphan.length){r.chunks[0].sfx=orphan.concat(r.chunks[0].sfx||[]);orphan=[]}all.push(...r.chunks)}
  return{chunks:all,orphan}}
-function chunkText0(raw){const parts=sfxParts(raw);const out=[];let pre=[];
- for(const p of parts){if(p.sfx){if(out.length)(out[out.length-1].after=out[out.length-1].after||[]).push(p);else pre.push(p);continue}
-  const tx=cleanSpeech(p.t);if(!tx||!/[\p{L}\d]/u.test(tx))continue;const cs=humanChunks(tx,rdEngine()==='claude'?300:200);cs.forEach((c,i)=>{out.push({t:c.t,para:!!c.para,sfx:i===0?pre:[],after:[]});if(i===0)pre=[]})}
- if(pre.length){if(out.length)out[out.length-1].after.push(...pre);else return{chunks:[],orphan:pre}}
+function chunkText0(raw){const parts=sfxParts(raw);let txt='';const marks=[];let prevNL=false;
+ /* el texto se junta entero: un efecto en mitad de una frase ya no parte la frase ni corta al narrador */
+ for(const p of parts){if(p.sfx){marks.push({at:txt.length,p});continue}
+  const tx=cleanSpeech(p.t);const nl=/^\s*\n/.test(p.t);if(!tx||!/[\p{L}\d]/u.test(tx)){if(/\n\s*$/.test(p.t))prevNL=true;continue}
+  txt+=(txt?((prevNL||nl)?'\n':' '):'')+tx;prevNL=/\n\s*$/.test(p.t)}
+ if(!txt)return marks.length?{chunks:[],orphan:marks.map(m=>m.p)}:{chunks:[],orphan:[]};
+ const cs=humanChunks(txt,rdEngine()==='claude'?300:200);const out=[];let pos=0;const st=[];
+ for(const c of cs){let i=txt.indexOf(c.t,pos);if(i<0)i=pos;st.push(i);pos=i+c.t.length;out.push({t:c.t,para:!!c.para,sfx:[],after:[]})}
+ for(const m of marks){let k=0;for(let i=0;i<out.length;i++)if(st[i]<=m.at)k=i;const c=out[k],rel=m.at-st[k];
+  if(rel<=2)c.sfx.push(m.p);else c.after.push(Object.assign({},m.p,{dly:Math.min(rel,c.t.length)*55}))}
  return{chunks:mergeShort(out),orphan:[]}}
 function rdEngine(){const VC=vcfg();if(VC.engine==='piper'&&piperOK())return'piper';return tts&&VC.engine!=='device'&&!S.ttsBroken?'claude':WS?'device':null}
 function rdNew(raw,live){if(RD)rdHalt();const VC=vcfg();RD={id:'r'+(++rdSeq)+nid().slice(0,4),raw:'',consumed:0,chunks:[],idx:0,live:!!live,finished:!live,paused:false,playing:false,eng:rdEngine(),VC,run:0,waiting:false,sent:0,pend:0,last:Date.now()};lastSay=raw||'';return RD}
@@ -2918,7 +2924,7 @@ function rdUI(){const bar=$('#vBar');if(!bar)return;const on=!!RD&&(RD.playing||
  $('#vbPause').textContent=RD.paused||RD.ended?'▶ Seguir':'⏸ Pausar';if(RD.ended)$('#vbPause').textContent='▶ Otra vez';bar.classList.toggle('paused',!!RD.paused);
  $('#bVoiceStop')?.classList.toggle('hide',!RD.playing)}
 function rdEnd(){if(!RD)return;RD.playing=false;RD.waiting=false;RD.ended=true;wsKeepAlive(false);try{duck(false)}catch(_){}rdUI();const my=RD;setTimeout(()=>{if(RD===my&&my.ended){$('#vBar')?.classList.add('hide')}},9000)}
-function rdChunkStart(k){if(!RD)return;const c=RD.chunks[k];RD.idx=k;if(c){(c.sfx||[]).forEach(x=>playSfx(x.sfx,x.far));if(c.after?.length){const a=c.after;setTimeout(()=>a.forEach(x=>playSfx(x.sfx,x.far)),Math.min(6000,c.t.length*55))}}rdUI()}
+function rdChunkStart(k){if(!RD)return;const c=RD.chunks[k];RD.idx=k;if(c){(c.sfx||[]).forEach(x=>playSfx(x.sfx,x.far));if(c.after?.length){c.after.forEach(x=>setTimeout(()=>playSfx(x.sfx,x.far),Math.min(9000,x.dly!=null?x.dly:c.t.length*55)))}}rdUI()}
 let rdHook=false;
 function rdHookClaude(){if(rdHook||!tts?.onLine)return;rdHook=true;try{tts.onLine(({id})=>{if(!RD||!id||!id.startsWith(RD.id+'-'))return;const k=+id.slice(RD.id.length+1);if(isFinite(k))rdChunkStart(k)})}catch(_){}}
 function rdLine(k){const c=RD.chunks[k];return{text:c.t.slice(0,1900),voice:c.vo?.cv||RD.VC.v,language:String(RD.VC.acc||'es').split('-')[0],rate:Math.max(.6,Math.min(1.6,RD.VC.rate*(c.vo?.rate||1))),id:RD.id+'-'+k}}
