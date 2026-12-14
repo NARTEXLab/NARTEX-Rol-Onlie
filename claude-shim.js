@@ -57,6 +57,10 @@ function listen(filter, onEvent) {
   const ch = sb.channel('docs' + (++chanN) + Math.random().toString(36).slice(2, 6)).on('postgres_changes', { event: '*', schema: 'public', table: 'docs', filter }, p => onEvent(p)).subscribe();
   return () => { try { sb.removeChannel(ch); } catch (e) {} };
 }
+/* Supabase no manda los DELETE a los canales con filtro: un canal global de borrados + aviso local */
+const liveSnaps = new Set(); let delChan = null;
+function dropLive(path) { for (const l of liveSnaps) if (l.map.delete(path)) l.push(); }
+function ensureDelChan() { if (delChan) return; delChan = sb.channel('docs-del' + Math.random().toString(36).slice(2, 6)).on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'docs' }, p => { const k = p.old && p.old.path; if (k) dropLive(k); }).subscribe(); }
 function docRef(path) {
   return {
     path,
@@ -68,7 +72,7 @@ function docRef(path) {
       const m = Object.assign({}, data.data, clean(d)); for (const k of Object.keys(m)) if (m[k] === null && d[k] === undefined) { /* conserva */ }
       const { error: e2 } = await sb.from('docs').update({ data: m, updated_at: new Date().toISOString() }).eq('path', path); if (e2) throw e2;
     },
-    async delete() { const { error } = await sb.from('docs').delete().eq('path', path); if (error) throw error; },
+    async delete() { const { error } = await sb.from('docs').delete().eq('path', path); if (error) throw error; dropLive(path); },
     collection(n) { return colRef(path + '/' + n); },
     onSnapshot(cb, errCb) {
       let cur = null, dead = false;
@@ -97,9 +101,10 @@ function colRef(path, q = {}) {
     onSnapshot(cb, errCb) {
       const map = new Map(); let dead = false, t = 0;
       const push = () => { if (dead || t) return; t = setTimeout(() => { t = 0; if (!dead) try { cb(self._fin([...map.values()])); } catch (e) { console.error(e); } }, 30); };
+      const live = { map, push: () => push() }; liveSnaps.add(live); ensureDelChan();
       const off = listen('parent=eq.' + path, p => { if (p.eventType === 'DELETE') map.delete(p.old.path); else map.set(p.new.path, { path: p.new.path, data: p.new.data }); push(); });
       self._load().then(rows => { for (const r of rows) if (!map.has(r.path)) map.set(r.path, r); if (!dead) try { cb(self._fin([...map.values()])); } catch (e) { console.error(e); } }).catch(e => errCb && errCb(e));
-      return () => { dead = true; off(); };
+      return () => { dead = true; liveSnaps.delete(live); off(); };
     }
   };
   return self;
