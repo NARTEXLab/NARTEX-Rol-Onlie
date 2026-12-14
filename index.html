@@ -1452,7 +1452,7 @@ function optParse(raw){const t=String(raw||'');const m=/(?:^|\n)[ \t]*(?:[*_#>�
  if(parts.length<2)return{t,o:[]};return{t:t.slice(0,m.index).replace(/\s+$/,''),o:parts.slice(0,3).map(x=>x.slice(0,140))}}
 function lastDmOptMsg(){for(let i=S.msgs.length-1;i>=0;i--){const m=S.msgs[i];if(m.kind==='pl'||m.kind==='ooc')return null;if(m.kind==='dm'&&!m.ooc)return m}return null}
 const myPcs=()=>S.chars.filter(c=>c.owner===me&&+c.hp>0);
-function sugHtml(m){if(m.ooc||isDM()||!myPcs().length||lastDmOptMsg()!==m)return'';const o=optParse(m.text).o;if(o.length<2)return'';
+function sugHtml(m){if(!narr('opts')||m.ooc||isDM()||!myPcs().length||lastDmOptMsg()!==m)return'';const o=optParse(m.text).o;if(o.length<2)return'';
  return`<div class="sug" role="group" aria-label="Acciones sugeridas">${o.map((x,i)=>`<button type="button" data-sug="${esc(x)}"><b>${'ABC'[i]}</b> ${esc(x)}</button>`).join('')}<button type="button" class="alt" data-sug="">✍ Otra cosa…</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sug]');if(!b)return;const t=b.dataset.sug;
  if(!t){$('#say').focus();return}
@@ -1576,7 +1576,7 @@ function guiaScore(q,s){const w=nk(q).split(' ').filter(x=>x.length>2);if(!w.len
 function rollIdx(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
 function rulesPrompt(){return`REGLAS Y CONSULTAS (reglas de 5e revisadas de 2024 por defecto):
 - Para dudas de reglas usa get_rules (combate, acciones, ataques de oportunidad, cobertura, concentración, muerte, descansos, viajes, luz, estados, dificultad de encuentros, tácticas de monstruos, narración, CD, tesoro, trampas). Para estadísticas de un monstruo usa get_monster. Para improvisar (nombres, PNJ, pueblos, tabernas, rumores, encuentros, complicaciones, clima, ganchos, baratijas) usa random_table. Consulta antes de inventar.
-- FORMATO EN COMBATE (cada respuesta): 1) primero las herramientas (tiradas y cambios de PG); 2) después la narración en 2 a 4 frases basada SOLO en lo que devolvieron; 3) si ahora le toca a un jugador humano, última línea: Opciones: A) … B) … C) … (3 acciones sugeridas, cortas, posibles con sus recursos). Lo que diga el bloque ESTADO DEL COMBATE es la verdad absoluta.
+- FORMATO EN COMBATE (cada respuesta): 1) primero las herramientas (tiradas y cambios de PG); 2) después la narración en 2 a 4 frases basada SOLO en lo que devolvieron; 3) si ahora le toca a un jugador humano, ${narr('opts')?'última línea: Opciones: A) … B) … C) … (3 acciones sugeridas, cortas, posibles con sus recursos).':'termina con una pregunta corta («¿Qué haces?»). NUNCA añadas lista de opciones, ni «Opciones:», ni A) B) C).'} Lo que diga el bloque ESTADO DEL COMBATE es la verdad absoluta.
 - TIRADA ANTES DE NARRAR: nunca digas que un ataque acierta, falla o hace daño sin haber tirado antes (attack, roll_dice o ask_roll) en este turno; sin tirada no hay resultado.
 - SIN OBJETIVOS: si todos los personajes han muerto, el combate termina solo; no llames a combat next, narra el desenlace. Saquear o quitar un objeto es una interacción, no un ataque.
 - EL DM ES UN JUGADOR MÁS QUE LLEVA A LOS ENEMIGOS: en su turno ataca, tira, aplica el daño y cuenta el resultado. Nunca preguntes «¿qué haces?» ante un ataque enemigo que ya ha empezado, ni dejes al jugador decidir si le acierta o no: lo deciden los dados y la CA. Si un personaje cae a 0 PG o muere, es lo que dicen las reglas. Al jugador solo se le da opción en una REACCIÓN real (Escudo, ataque de oportunidad, Contrahechizo…) y se le pide con ask_roll o se espera su respuesta.
