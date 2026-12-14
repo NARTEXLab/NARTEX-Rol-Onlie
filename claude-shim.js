@@ -185,3 +185,9 @@ window.__claudeReal = {
   }
 };
 window.dispatchEvent(new Event('nartex-ready'));
+
+/* ---------- copia local de voces, cartas y sonidos ---------- */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e));
+  navigator.storage?.persist?.().catch(() => {});
+}
