@@ -97,7 +97,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
    <label for="nPitch">De qué va (opcional)</label><textarea id="nPitch" rows="3" placeholder="Un pueblo en la niebla, un vampiro, y unos aventureros que no deberían estar allí."></textarea>
    <p style="margin:14px 0 0"><button class="pri" type="submit">Crear campaña</button> <button type="button" id="bImport2">Cargar una copia guardada</button></p>
   </form>
-  <p style="font-size:14px;color:var(--mute)">Para jugar con tus amigos, comparte esta página desde el botón Compartir, añade el email de Claude de cada uno con permiso de Editor y pásales el enlace de la sesión.</p>
+  <p style="font-size:14px;color:var(--mute)">Para jugar con tus amigos, pásales el enlace de la web y el de la sesión: se registran con su correo y entran.</p>
  </section>
 </main>
 
@@ -287,7 +287,7 @@ dialog details{border-top:1px solid var(--line);padding:6px 0}dialog summary{cur
 </main>
 <dialog id="acctDlg"><form id="fAcct" method="dialog" style="padding:20px">
  <h3 style="font-size:24px" id="acT">Tu cuenta</h3>
- <p id="acIntro" class="sub">Entras con tu cuenta de Claude, así que no necesitas contraseña. Elige cómo te verán los demás en la mesa. Luego podrás crear tus personajes o subir su hoja en PDF.</p>
+ <p id="acIntro" class="sub">Entras con tu correo y contraseña. Elige cómo te verán los demás en la mesa. Luego podrás crear tus personajes o subir su hoja en PDF.</p>
  <div class="row" style="gap:14px;margin-top:12px"><span id="acPrev"></span><div style="flex:1"><label for="acName" style="margin-top:0">Nombre de jugador</label><input id="acName" required maxlength="40"></div></div>
  <label for="acImg">Foto o avatar (opcional)</label><input id="acImg" type="file" accept="image/*" style="padding:6px">
  <div class="row" style="margin-top:14px"><button class="pri" type="submit" id="acSave">Crear mi cuenta</button><button type="button" id="acCancel">Ahora no</button></div>
@@ -295,7 +295,7 @@ dialog details{border-top:1px solid var(--line);padding:6px 0}dialog summary{cur
 <dialog id="noAccDlg"><div style="padding:20px;max-width:520px">
  <h3 style="font-size:24px">Ahora mismo solo puedes mirar</h3>
  <p class="sub">Para crearte una cuenta, guardar tus personajes y jugar, el DM tiene que darte permiso una vez:</p>
- <ol style="margin:8px 0 0;padding-left:20px;line-height:1.6"><li>El DM abre esta web en claude.ai y pulsa <b>Compartir</b>.</li><li>Añade tu email de Claude con permiso de <b>Editor</b>.</li><li>Vuelves a abrir el enlace de la sesión que te pase y ya entras con tu cuenta.</li></ol>
+ <ol style="margin:8px 0 0;padding-left:20px;line-height:1.6"><li>Abre el enlace de la web que te pase el DM.</li><li>Regístrate con tu correo y contraseña.</li><li>Vuelves a abrir el enlace de la sesión que te pase y ya entras con tu cuenta.</li></ol>
  <p style="margin:14px 0 0" class="row"><button class="pri" id="noAccCopy">Copiar mensaje para el DM</button><button id="noAccOk">Entendido</button></p>
 </div></dialog>
 <dialog id="sheetDlg"><div style="padding:20px">
@@ -438,9 +438,9 @@ dialog details{border-top:1px solid var(--line);padding:6px 0}dialog summary{cur
     <div id="docs"></div>
    </div>
    <div class="card guia"><h3>Cómo invitar a un amigo</h3>
-    <ol><li><b>Una sola vez por amigo:</b> arriba a la derecha pulsa <b>Compartir</b>, escribe su email de Claude y ponle permiso de <b>Editor</b>. Sin eso solo podría mirar.</li>
+    <ol><li><b>Una sola vez por amigo:</b> pásale el enlace de la web. Se registra con su correo y ya puede entrar.</li>
     <li>Copia el enlace de abajo (<b>Invitar jugadores</b>) y mándaselo por WhatsApp.</li>
-    <li>Tu amigo lo abre: su perfil de jugador se crea solo con su nombre de Claude y a ti te sale un aviso <b>«quiere entrar»</b>.</li>
+    <li>Tu amigo lo abre: su perfil de jugador se crea solo con su nombre y a ti te sale un aviso <b>«quiere entrar»</b>.</li>
     <li>Pulsas <b>Aceptar</b>. Él elige su personaje (o sube su hoja en PDF) y aparece conectado.</li></ol>
     <div id="reqList" style="margin-top:10px"></div></div>
    <div class="card"><h3>Jugadores de la campaña</h3><div id="members"></div>
@@ -1396,7 +1396,7 @@ function renderNow(){
  const V=S.view;if(V==='pjs')renderSheets();if(V==='camp'||V==='mesa')renderSessList();renderLog();if(V==='board'||splitOn())renderBoard();else try{checkDeaths()}catch(_){}try{renderHalo();renderSplit()}catch(_){}if(V==='lib')renderLib();flashHp();if(V==='mesa')renderGuide();renderCombat();try{renderReqs();syncSfxEv();applyMix()}catch(_){}if(V==='jour')renderJournal();syncAmb();if(V==='mesa')renderMine();maybeAskProfile();
 }
 function renderLobby(){
- $('#clist').innerHTML=!db?`<p>Abre esta página con tu cuenta de Claude para jugar.</p>`:S.camps.filter(c=>!(c.banned||[]).includes(me)).length?S.camps.filter(c=>!(c.banned||[]).includes(me)).map(c=>`<button class="cbtn" data-camp="${esc(c.id)}"><b>${esc(c.name)}</b><span>${esc([c.tone,c.players&&c.players+' jugadores',c.levels&&'niveles '+c.levels].filter(Boolean).join(' · '))}${c.pitch?' · '+esc(c.pitch.slice(0,90)):''}</span></button>`).join(''):`<p style="color:var(--mute)">Todavía no hay campañas. Crea la primera.</p>`;
+ $('#clist').innerHTML=!db?`<p>No se pudo conectar con el servidor. Recarga la página.</p>`:S.camps.filter(c=>!(c.banned||[]).includes(me)).length?S.camps.filter(c=>!(c.banned||[]).includes(me)).map(c=>`<button class="cbtn" data-camp="${esc(c.id)}"><b>${esc(c.name)}</b><span>${esc([c.tone,c.players&&c.players+' jugadores',c.levels&&'niveles '+c.levels].filter(Boolean).join(' · '))}${c.pitch?' · '+esc(c.pitch.slice(0,90)):''}</span></button>`).join(''):`<p style="color:var(--mute)">Todavía no hay campañas. Crea la primera.</p>`;
 }
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>').split(/\n{2,}/).map(p=>`<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
 const seenMsg=new Set();let seenSid=null;
@@ -1750,7 +1750,7 @@ function dedupeDM0(t,partial){t=String(t||'');const ps=t.split(/\n[ \t]*\n/);if(
   const pre=partial&&i===ps.length-1&&n.length>=6&&seen.some(s=>s.startsWith(n));
   if(dup||pre)return;seen.push(n);out.push(p)});return out.join('\n\n')}
 function dmWhy(e){const m=String(e?.message||e?.error?.message||e||'').toLowerCase(),c=String(e?.code||e?.status||'').toLowerCase();
- if(c==='rate_limited'||/rate|429|limit|quota|usage|cuota/.test(m+c))return{k:'lim',t:'Se ha alcanzado el límite de uso de la IA de tu cuenta de Claude. Espera un rato o prueba más tarde.'};
+ if(c==='rate_limited'||/rate|429|limit|quota|usage|cuota/.test(m+c))return{k:'lim',t:'Se ha alcanzado el límite de uso de la IA. Espera un rato o prueba más tarde.'};
  if(/too long|context|token|largo|exceed/.test(m))return{k:'long',t:'La partida se ha hecho muy larga para la IA. Cierra la sesión y resúmela, o empieza una sesión nueva.'};
  if(/network|fetch|failed to|timeout|timed out|abort|offline/.test(m+c))return{k:'net',t:'Se ha cortado la conexión con la IA. Prueba de nuevo.'};
  return{k:'otro',t:'El DM no ha podido responder.'+(m?' ('+m.slice(0,90)+')':'')+' Prueba de nuevo.'}}
@@ -3354,7 +3354,7 @@ function startAcct(){if(!me||!db)return;
 function renderAcctBtn(){const b=$('#bAcct');if(!b)return;b.classList.toggle('hide',!me);b.innerHTML=`${acctAv(S.acct,'mini-av')}<span>${esc(S.acct?.name||'Mi cuenta')}</span>`;$('#who').classList.toggle('hide',!!S.acct)}
 function maybeOnboard(){if(!me||!S.acctLoaded||S.acct||$('#acctDlg').open)return;if(document.querySelector('dialog[open]'))return;if(S.canWrite===false){if(!S.noAccShown){S.noAccShown=true;$('#noAccDlg').showModal()}return}autoAcct()}
 $('#noAccOk').addEventListener('click',()=>$('#noAccDlg').close());
-$('#noAccCopy').addEventListener('click',async()=>{const t=`Hola, soy ${S.names[me]||'tu amigo'}. Añádeme como Editor en Compartir (con mi email de Claude) para poder jugar en la mesa.`;try{await navigator.clipboard.writeText(t);say('Copiado. Pégaselo al DM.',3000)}catch(e){say('Dile al DM: «'+t+'»',8000)}});
+$('#noAccCopy').addEventListener('click',async()=>{const t=`Hola, soy ${S.names[me]||'tu amigo'}. Regístrate en la web con tu correo para jugar en la mesa.`;try{await navigator.clipboard.writeText(t);say('Copiado. Pégaselo al DM.',3000)}catch(e){say('Dile al DM: «'+t+'»',8000)}});
 async function autoAcct(){const nm=String(S.names[me]||'').trim();
  if(!nm||S.autoTried){openAcctDlg(true);return}S.autoTried=true;
  try{await db.doc('players/'+me).set({created:Date.now(),name:nm.slice(0,40),img:'',ts:Date.now(),auto:true});say(`Tu perfil de jugador se ha creado como «${nm.slice(0,40)}». Puedes cambiarlo en Mi cuenta.`,5000)}catch(err){S.autoTried=false;if(err?.code==='invalid_argument'){S.canWrite=false;$('#noAccDlg').showModal()}else openAcctDlg(true);return}
@@ -3370,7 +3370,7 @@ $('#acCancel').addEventListener('click',()=>$('#acctDlg').close());
 $('#bAcct').addEventListener('click',()=>{S.prevView=S.view==='acct'?S.prevView:S.view;S.view='acct';render()});
 /* vista Mi cuenta */
 function renderAcct(){const el=$('#vAcct');if(!el)return;const a=S.acct;
- $('#acHead').innerHTML=`${acctAv(a,'av big')}<div style="flex:1"><h2 style="font-size:30px">${esc(a?.name||'Sin cuenta todavía')}</h2><p class="sub" style="margin:4px 0 0">Entras con tu cuenta de Claude: aquí guardas tus personajes, tus dados y tus partidas.</p></div><button id="acEdit">${a?'Editar perfil':'Crear cuenta'}</button>`;
+ $('#acHead').innerHTML=`${acctAv(a,'av big')}<div style="flex:1"><h2 style="font-size:30px">${esc(a?.name||'Sin cuenta todavía')}</h2><p class="sub" style="margin:4px 0 0">Entras con tu cuenta de Nartex: aquí guardas tus personajes, tus dados y tus partidas.</p></div><button id="acEdit">${a?'Editar perfil':'Crear cuenta'}</button>`;
  const inCamps=c=>S.camps.filter(k=>(a?.camps||[]).includes(k.id));
  $('#acChars').innerHTML=S.roster.length?S.roster.map(c=>{const gal=Array.isArray(c.gallery)?c.gallery:[];return`<article class="card rch"><div class="hd">${avatar(c)}<div style="flex:1"><h3 style="font-size:21px">${esc(c.name)}</h3><span class="sub">${esc([c.race,(c.cls||'Aventurero')+' '+(c.level||1)].filter(Boolean).join(' · '))}</span><span class="sub">PG ${esc(c.maxHp??'?')} · CA ${esc(c.ac??'?')}</span></div></div>
   ${gal.length?`<div class="gal">${gal.slice(0,6).map((g,i)=>`<button class="gi" data-gal="${esc(c.id)}" data-gi="${i}"><img src="${esc(imgSrc(g))}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
@@ -4081,7 +4081,7 @@ const VSTYLES={epico:['Épico','rounded',.95,.9,false],misterioso:['Misterioso',
 const VNAMES={rounded:'Grave y cálida',buttery:'Suave',glassy:'Clara',airy:'Ligera'};
 const vcfg=()=>{const v=S.camp?.voice||{};const st=VSTYLES[v.style]||VSTYLES.epico;return{style:v.style||'epico',v:v.v||S.camp?.dmVoice||st[1],rate:+v.rate||st[2],pitch:+v.pitch||st[3],pauses:v.pauses!=null?!!v.pauses:st[4],engine:v.engLock?(v.engine||'piper'):'piper',gen:v.gen||'',acc:v.acc||'es-ES',dname:v.dname||''}};
 $('#audioGate').addEventListener('click',()=>{unlockAudio();if(!soundOn){soundOn=true;ls.set('dnd-sound','on');setSoundBtn();syncAmb()}const m=S.msgs.filter(x=>x.kind==='dm').pop();if(m)speakDM(m.text,true)});
-function voiceEngine(){const andWV=/Android/i.test(navigator.userAgent)&&/; wv\)|Version\/[\d.]+ Chrome/i.test(navigator.userAgent);if(!tts&&!WS)return andWV?'La app de Claude en Android no deja leer en voz alta. Abre esta página en Chrome (claude.ai) y la oirás.':'Este navegador no puede leer en voz alta. Prueba con Chrome, Safari o Edge.';return tts?(S.platSound?'Voz de Claude: actívala con el altavoz que aparece arriba.':'Voz de Claude.'):WS?'Voz de tu dispositivo (aquí no está la voz de Claude).':'Este dispositivo no puede leer en voz alta.'}
+function voiceEngine(){const andWV=/Android/i.test(navigator.userAgent)&&/; wv\)|Version\/[\d.]+ Chrome/i.test(navigator.userAgent);if(!tts&&!WS)return andWV?'Este navegador no deja leer en voz alta. Prueba con Chrome.':'Este navegador no puede leer en voz alta. Prueba con Chrome, Safari o Edge.';return tts?(S.platSound?'Voz de Claude: actívala con el altavoz que aparece arriba.':'Voz de Claude.'):WS?'Voz de tu dispositivo (aquí no está la voz de Claude).':'Este dispositivo no puede leer en voz alta.'}
 /* ---------- ajustes ---------- */
 const autoBq=(()=>{try{const m=navigator.deviceMemory||4,c=navigator.hardwareConcurrency||4,mob=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);return m<=2||c<=2?'baja':mob||m<=4||c<=4?'normal':'alta'}catch(e){return'normal'}})();
 const PREF={zoom:+(ls.get('dnd-zoom')||1),calm:ls.get('dnd-calm')==='1',bq:ls.get('dnd-bq')||'auto'};
@@ -4784,7 +4784,7 @@ render();
 (async()=>{
  const t=setTimeout(()=>renderLobby(),10000);
  [db,user,sample,room,assets]=await Promise.all(['db','user','sample','room','assets'].map(use));clearTimeout(t);
- if(!db){say('Abre esta página con tu cuenta de Claude para jugar.');renderLobby();return}
+ if(!db){say('No se pudo conectar con el servidor. Recarga la página.');renderLobby();return}
  try{me=await user?.id()||''}catch(e){}
  try{S.admin=!!((await user?.isOwner())||(await user?.canEdit()))}catch(e){}
  try{const w=await user?.can?.('data.write');S.canWrite=w===false&&!S.admin?false:w}catch(e){S.canWrite=null}
