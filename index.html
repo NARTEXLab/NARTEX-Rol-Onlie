@@ -269,7 +269,7 @@ dialog details{border-top:1px solid var(--line);padding:6px 0}dialog summary{cur
 .doc button{min-height:36px;padding:0 10px;font-size:14px}
 .shp{display:grid;gap:12px;margin-top:10px;max-height:72vh;overflow:auto}.shp img{width:100%;height:auto;border-radius:8px;background:#fff;box-shadow:0 1px 6px #0006}
 .dmhelp{font-size:13px;color:var(--mute);margin:6px 0 0}
-#plList h4{margin:14px 0 6px}.plr{border:1px solid var(--line,#c9b78f);border-radius:12px;padding:10px 12px;margin:8px 0}
+#entWho{margin-top:12px;font-size:13px;max-height:34vh;overflow:auto}#entWho .er{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:3px 0;border-bottom:1px solid var(--line,#c9b78f55)}#entWho .ia{font-size:11px;padding:0 6px;border-radius:8px;background:#7a5cc4;color:#fff}.plc .rmbtn{margin-left:6px}#plList h4{margin:14px 0 6px}.plr{border:1px solid var(--line,#c9b78f);border-radius:12px;padding:10px 12px;margin:8px 0}
 .plc{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}.plc .pi{flex:1;min-width:150px}.plc .hpbar{margin-top:4px}
 #plList .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3fbf5f;margin:0 4px}
 .reqbox{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:90;display:grid;gap:8px;width:min(94vw,460px)}
@@ -301,6 +301,15 @@ dialog details{border-top:1px solid var(--line);padding:6px 0}dialog summary{cur
 <dialog id="sheetDlg"><div style="padding:20px">
  <div class="row" style="justify-content:space-between"><h3 style="font-size:22px" id="sheetT">Hoja de personaje</h3><button id="sheetClose">Cerrar</button></div>
  <p id="sheetMsg" class="sub"></p><div id="sheetPages" class="shp"></div>
+</div></dialog>
+<dialog id="entDlg"><div style="padding:20px;width:min(560px,94vw)">
+ <h3 style="font-size:24px" id="entT">Campaña</h3>
+ <p class="sub" id="entSub" style="margin:4px 0 0"></p>
+ <div id="entWho" class="entwho"></div>
+ <div id="entSessRow" class="hide" style="margin-top:10px"><label class="sub">Sesión<br><select id="entSess" style="width:100%"></select></label></div>
+ <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px"><button class="pri" id="entCamp">Acceder a la campaña</button><button id="entSes">Acceder a esta sesión</button><button class="hide" id="entDm">Entrar como DM</button></div>
+ <p id="entOwn" class="sub" style="margin:10px 0 0"></p>
+ <p style="margin:12px 0 0"><button type="button" id="entLeave">Volver a mis campañas</button></p>
 </div></dialog>
 <dialog id="waitDlg"><div style="padding:22px;max-width:480px">
  <h3 style="font-size:24px" id="waitT">Esperando al DM</h3>
@@ -3506,17 +3515,17 @@ $('#vAcct').addEventListener('click',async e=>{const b=e.target.closest('button'
  if(b.dataset.rdice){openDice(b.dataset.rdice);return}
  if(b.dataset.rsolo){b.disabled=true;await soloWith(b.dataset.rsolo);return}
  if(b.dataset.rjoin){await joinWith(b.dataset.rjoin);S.view='mesa';render();return}
- if(b.dataset.camp){openCamp(b.dataset.camp);S.view='mesa';render()}});
+ if(b.dataset.camp){openCampE(b.dataset.camp);S.view='mesa';render()}});
 /* hoja original del personaje: páginas guardadas como imágenes */
 /* panel del DM: jugadores, vida, invitar y expulsar */
-let plSure=null;
+let plSure=null,plRm=null;
 function plBtn(){const b=$('#bPlayers');if(!b)return;const on=!!(S.cid&&me&&canDecide());b.classList.toggle('hide',!on);if(!on)return;
  const n=memberIds().filter(u=>isOn(u)).length,pend=(S.requests||[]).filter(r=>r.status==='pending'&&r.id!==me).length;
  b.textContent='Jugadores'+(n?` · ${n} en línea`:'')+(pend?` · ${pend} pide entrar`:'')}
 function plChar(c){const pct=Math.max(0,Math.min(100,100*(+c.hp||0)/(+c.maxHp||1)));const dn=+c.hp<=0&&c.maxHp;
  return`<div class="plc">${avatar(c)}<div class="pi"><b>${esc(c.name)}</b> <small style="color:var(--mute)">${esc([c.race,(c.cls||'Aventurero')+' '+(c.level||1)].filter(Boolean).join(' · '))}${c.ac!=null?' · CA '+esc(c.ac):''}</small>
   <div class="hpbar"><i style="width:${pct}%"></i><span>${dn&&typeof dsTxt==='function'?esc(dsTxt(c))+' · ':''}PG ${esc(c.hp??'?')} / ${esc(c.maxHp??'?')}${+c.tempHp?' +'+esc(c.tempHp):''}</span></div>
-  ${(Array.isArray(c.conds)&&c.conds.length)?`<small>${esc(c.conds.join(', '))}</small>`:''}</div><button data-pl="sheet" data-c="${esc(c.id)}">Ver ficha</button></div>`}
+  ${(Array.isArray(c.conds)&&c.conds.length)?`<small>${esc(c.conds.join(', '))}</small>`:''}</div><span class="row" style="gap:6px;flex-direction:column"><button data-pl="sheet" data-c="${esc(c.id)}">Ver ficha</button><button class="danger" data-pl="rm" data-c="${esc(c.id)}">${plRm&&plRm.c===c.id&&Date.now()-plRm.t<4000?'¿Seguro?':'Quitar'}</button></span></div>`}
 function plRender(){const el=$('#plList');if(!el||!S.cid)return;const sess=S.sessions.find(s=>s.id===S.sid);const kicked=sess?.kicked||[];const banned=S.camp?.banned||[];
  const ids=memberIds().filter(u=>!banned.includes(u));const pend=(S.requests||[]).filter(r=>r.status==='pending'&&r.id!==me);let h='';
  if(pend.length)h+='<h4>Piden entrar</h4>'+pend.map(r=>`<div class="doc"><span><b>${esc(r.name||pname(r.id))}</b></span><span class="row" style="gap:6px"><button class="pri" data-reqok="${esc(r.id)}">Aceptar</button><button data-reqno="${esc(r.id)}">Rechazar</button></span></div>`).join('');
@@ -3536,6 +3545,14 @@ $('#plList').addEventListener('click',async e=>{const b=e.target.closest('[data-
   else if(k==='ban'){if(!(plSure&&plSure.u===u&&Date.now()-plSure.t<4000)){plSure={u,t:Date.now()};plRender();setTimeout(plRender,4100);return}plSure=null;
    await db.doc(P.camp(S.cid)).update({banned:[...new Set([...(S.camp?.banned||[]),u])]});await db.doc(`campaigns/${S.cid}/profiles/${u}`).delete().catch(()=>{});
    for(const c of S.chars.filter(x=>x.owner===u))await db.doc(P.chars()+'/'+c.id).update({owner:'ia'}).catch(()=>{});await db.doc(`campaigns/${S.cid}/online/${u}`).set({ts:0}).catch(()=>{});say(`${pname(u)} ha sido expulsado de la campaña. Sus personajes los lleva ahora la IA.`,4000)}
+  else if(k==='rm'){const id=b.dataset.c,c=S.chars.find(x=>x.id===id);if(!c)return;
+   if(!(plRm&&plRm.c===id&&Date.now()-plRm.t<4000)){plRm={c:id,t:Date.now()};plRender();setTimeout(plRender,4100);return}plRm=null;
+   const ow=c.owner;if(ow&&ow!=='ia'&&!c.acct){const rid=nid();const cp=Object.assign({},c);['id','owner','acct','hp','tempHp','conds'].forEach(x=>delete cp[x]);cp.hp=c.maxHp??c.hp;cp.created=Date.now();
+    try{await db.doc(`players/${ow}/chars/${rid}`).set(cp)}catch(e){say('No se pudo guardar el personaje en la cuenta de '+pname(ow)+'. No lo quito.',5000);return}}
+   const pr=S.profiles.find(p=>p.role==='pc'&&p.charId===id);if(pr)await db.doc(`campaigns/${S.cid}/profiles/${pr.id}`).delete().catch(()=>{});
+   for(const t of S.toks.filter(t=>t.kind==='pc'&&t.ref===id))await db.doc(`campaigns/${S.cid}/tokens/${t.id}`).delete().catch(()=>{});
+   await db.doc(P.chars()+'/'+id).delete();
+   say(ow==='ia'?`${c.name} ya no está en la mesa.`:`${c.name} sale de la campaña y sigue en la cuenta de ${pname(ow)}.`,4500)}
   else if(k==='unban'){await db.doc(P.camp(S.cid)).update({banned:(S.camp?.banned||[]).filter(x=>x!==u)});say('Readmitido. Mándale el enlace para que vuelva.',3500)}
   plRender()}catch(err){say('No se pudo hacer.',3000)}});
 $('#plInvGo').addEventListener('click',async()=>{const u=$('#plInvSel').value;if(!u||!S.cid)return;try{await db.doc(`campaigns/${S.cid}/requests/${u}`).set({name:pname(u),status:'ok',ts:Date.now()}).catch(()=>{});await db.doc(`players/${u}/invites/${S.cid}`).set({cid:S.cid,sid:S.sid||'',camp:S.camp?.name||'',by:S.acct?.name||pname(me),ts:Date.now()});say(`Invitación enviada a ${pname(u)}. La verá al abrir la web.`,3500)}catch(err){say('No se pudo invitar.',3000)}});
@@ -4556,9 +4573,29 @@ function renderJoinReqs(){const L=canDecide()?S.requests.filter(r=>r.status==='p
 const r_name=x=>x.name||pname(x.id);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-reqok],[data-reqno]');if(!b||!S.cid)return;const id=b.dataset.reqok||b.dataset.reqno,ok=!!b.dataset.reqok;b.disabled=true;
  try{await db.doc(`campaigns/${S.cid}/requests/${id}`).update({status:ok?'ok':'no',by:me,ts2:Date.now()});say(ok?'Aceptado. Ya puede elegir su personaje.':'Rechazado.',3000)}catch(err){b.disabled=false;say('No se pudo responder.',3000)}});
+function openCampE(cid){openCamp(cid);S.entPend=cid||null}
+function entShow(){const camp=S.camp,own=S.roster||[];const cur=S.sessions.find(x=>x.id===(camp?.curSid))||S.sessions.find(x=>x.id===S.sid)||S.sessions[S.sessions.length-1];
+ $('#entT').textContent=camp?.name||'Campaña';$('#entSub').textContent=cur?`Sesión actual: ${cur.title||'Sesión '+(cur.n||'')}`:'';
+ const banned=camp?.banned||[],ids=[...new Set([me,...memberIds()])].filter(u=>u&&!banned.includes(u));
+ let h=ids.map(u=>{const p=S.profiles.find(x=>x.id===u);const cs=S.chars.filter(c=>c.owner===u||(p?.charId&&c.id===p.charId&&c.owner!=='ia'));
+  return`<div class="er"><b>${esc(u===me?(S.acct?.name||'Tú')+' (tú)':pname(u))}</b>${isOn(u)?'<i class="dot"></i>':''}<span style="color:var(--mute)">${p?.role==='dm'?'DM':p?.role==='spec'?'mirando':cs.length?cs.map(c=>esc(c.name)).join(', '):'sin personaje'}</span></div>`}).join('');
+ const ia=S.chars.filter(c=>c.owner==='ia');if(ia.length)h+=`<div class="er"><span class="ia">IA</span><span>${ia.map(c=>esc(c.name)).join(', ')}</span></div>`;
+ $('#entWho').innerHTML=h||'<p class="sub">Todavía no hay nadie.</p>';
+ const dm=canDecide();const sr=$('#entSessRow');if(dm&&S.sessions.length>1){$('#entSess').innerHTML=S.sessions.map(x=>`<option value="${esc(x.id)}"${x.id===cur?.id?' selected':''}>${esc(x.title||'Sesión '+(x.n||''))}</option>`).join('');sr.classList.remove('hide')}else sr.classList.add('hide');
+ const p=myProf();$('#entDm').classList.toggle('hide',!(dm&&!p));
+ $('#entOwn').textContent=p?(p.role==='dm'?'Entras como DM.':p.role==='spec'?'Entras a mirar.':`Entras con ${myChar()?.name||'tu personaje'}.`):own.length===1?`Entrarás con tu personaje ${own[0].name}.`:own.length>1?'Tienes varios personajes: elegirás con cuál entras.':'Todavía no tienes personaje: podrás crear uno.';
+ if(!$('#entDlg').open)$('#entDlg').showModal()}
+async function entGo(sid){S.entPend=null;$('#entDlg').close();if(sid&&sid!==S.sid&&S.sessions.some(x=>x.id===sid))openSess(sid);S.view='mesa';
+ if(!myProf()&&(S.roster||[]).length===1){S.profAsked=true;await joinWith(S.roster[0].id)}S.view='mesa';render()}
+$('#entCamp').addEventListener('click',()=>entGo(''));
+$('#entSes').addEventListener('click',()=>{const cs=S.sessions.find(x=>x.id===S.camp?.curSid);entGo(($('#entSess').value&&!$('#entSessRow').classList.contains('hide'))?$('#entSess').value:(cs?.id||S.sid||''))});
+$('#entDm').addEventListener('click',async()=>{if(!(await askDmPass()))return;try{await db.doc(`campaigns/${S.cid}/profiles/${me}`).set({role:'dm',ts:Date.now()});S.entPend=null;S.profAsked=true;$('#entDlg').close();S.view='mesa';render()}catch(e){say('No se pudo guardar tu perfil.',3000)}});
+$('#entLeave').addEventListener('click',()=>{S.entPend=null;$('#entDlg').close();openCamp('')});
+$('#entDlg').addEventListener('cancel',e=>e.preventDefault());
 function maybeAskProfile(){try{renderOnline()}catch(_){}try{renderJoinReqs()}catch(_){}if($('#waitDlg').open&&admitted()){$('#waitDlg').close();S.profAsked=false}const b=$('#bProf');b.classList.toggle('hide',!S.cid||!me);const p=myProf(),c=myChar();
  b.innerHTML=!p?'<span>Elegir perfil</span>':p.role==='dm'?`<span class="mini-av dmav">${DMSVG}</span><span>Eres el DM</span>`:p.role==='spec'?'<span>Mirando</span>':`${c?avatar(c,'mini-av'):''}<span>${esc(c?.name||'Personaje')}</span>`;b.classList.add('profchip');try{renderHdr()}catch(_){}
- if(S.cid&&me&&db&&S.profLoaded&&S.charsLoaded&&!p&&!S.profAsked&&!document.querySelector('dialog[open]')){if(!S.acct&&S.acctLoaded&&!isDM()){S.pendingJoin={cid:S.cid,sid:S.sid};maybeOnboard();return}if(!admitted()){gateJoin();return}S.profAsked=true;openProf()}}
+ if(S.entPend&&S.entPend===S.cid&&me&&db&&S.camp&&S.profLoaded&&S.charsLoaded&&S.acctLoaded&&(S.acct||canDecide())&&(S.sid||S.sessions.length)&&admitted()&&!document.querySelector('dialog[open]')){entShow();return}
+ if(S.cid&&me&&db&&S.profLoaded&&S.charsLoaded&&!p&&!S.profAsked&&!(S.entPend&&admitted()&&(S.acct||canDecide()))&&!document.querySelector('dialog[open]')){if(!S.acct&&S.acctLoaded&&!isDM()){S.pendingJoin={cid:S.cid,sid:S.sid};maybeOnboard();return}if(!admitted()){gateJoin();return}S.profAsked=true;openProf()}}
 function openProf(){const p=myProf();const dmTaken=S.profiles.find(x=>x.role==='dm'&&x.id!==me);
  $('#profT').textContent=S.joining&&!p?`Te unes a «${S.camp?.name||'la partida'}»`:'¿Quién eres en esta campaña?';
  const mineR=S.roster.filter(r=>!S.chars.some(c=>c.acct?.uid===me&&c.acct?.rid===r.id));
@@ -4803,7 +4840,7 @@ async function dmSuggest(){if(!sample)return;const b=$('#bDM');b.disabled=true;c
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
- if(t.dataset.camp){openCamp(t.dataset.camp);return}
+ if(t.dataset.camp){openCampE(t.dataset.camp);return}
  if(t.dataset.v){S.view=t.dataset.v;render();return}
  if(t.dataset.pc&&pv()&&t.dataset.pc!==myChar()?.id){S.view='pjs';render();return}
  if(t.dataset.pc||t.dataset.edit){openPc(S.chars.find(c=>c.id===(t.dataset.pc||t.dataset.edit)));return}
@@ -4816,7 +4853,7 @@ document.addEventListener('click',e=>{
 });
 $('#dice').innerHTML=[4,6,8,10,12,20,100].map(f=>`<button data-die="${f}">d${f}</button>`).join('')+`<button id="bCustom">otra</button>`;
 $('#bCustom').addEventListener('click',()=>{$('#say').value='/r ';$('#say').focus()});
-$('#selCamp').addEventListener('change',e=>openCamp(e.target.value));
+$('#selCamp').addEventListener('change',e=>openCampE(e.target.value));
 $('#selSess').addEventListener('change',e=>openSess(e.target.value));
 $('#fNew').addEventListener('submit',async e=>{e.preventDefault();if(!db)return;const id=nid(),sid=nid();const files=[...nFiles],uName=$('#nName').value.trim(),uTone=$('#nTone').value;
  if(!uName&&!files.length){say('Ponle un nombre o sube el archivo de la campaña.',3500);$('#nName').focus();return}
@@ -4919,7 +4956,7 @@ render();
  startAcct();{const pj=parseJoin();if(pj)setTimeout(()=>doJoin(pj),400)}
  startDeck();U.gdocs=db.collection('globaldocs').onSnapshot(s=>{S.gdocs=rows(s);renderDocs()},()=>{});U.dmg=db.doc('appsettings/dm').onSnapshot(s=>{S.dmgLoaded=true;S.dmg=s.exists?s.data():null;applyDmg();dmgSeed();try{fillDm()}catch(_){}},()=>{S.dmgLoaded=true});
  U.camps=db.collection('campaigns').onSnapshot(s=>{S.camps=rows(s).sort((a,b)=>(b.created||0)-(a.created||0));render()},()=>say('No se pudieron cargar las campañas.'));
- const last=ls.get('dnd-camp');if(last&&!parseJoin())openCamp(last);
+ const last=ls.get('dnd-camp');if(last&&!parseJoin())openCampE(last);
  render();
 })();
 }
