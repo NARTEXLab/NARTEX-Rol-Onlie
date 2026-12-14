@@ -1865,24 +1865,41 @@ async function foeAutoTurn(){const cb=combat();if(!cb?.on||cb.wait||S.foeRun)ret
  S.foeRun=true;S.dmRun=true;S.foeDone=key;
  try{const d=tokData(t),conds=Array.isArray(t.conds)?t.conds:[];
   if(conds.some(c=>FOE_OUT.includes(c))){await addMsg({kind:'sys',text:`${t.name} no puede actuar (${conds.filter(c=>FOE_OUT.includes(c)).join(', ')}).`,by:me});await nextTurn(false);return true}
-  const pcs=S.toks.filter(q=>q.kind==='pc'&&q.map===t.map).map(q=>({q,c:S.chars.find(x=>x.id===q.ref)})).filter(x=>x.c&&!x.c.dead&&+x.c.hp>0);
-  if(!pcs.length){await nextTurn(false);return true}
-  const dist=q=>feetDist(mp,[+t.x,+t.y],[+q.x,+q.y]);
-  pcs.sort((a,b)=>dist(a.q)-dist(b.q)||(+a.c.hp)-(+b.c.hp));let tg=pcs[0];
+  const live=()=>S.toks.filter(q=>q.kind==='pc'&&q.map===t.map).map(q=>({q,c:S.chars.find(x=>x.id===q.ref)})).filter(x=>x.c&&!x.c.dead&&+x.c.hp>0);
+  const me2=()=>S.toks.find(x=>x.id===t.id)||t;const dist=q=>{const m=me2();return feetDist(mp,[+m.x,+m.y],[+q.x,+q.y])};
+  let pcs=live();if(!pcs.length){await nextTurn(false);return true}
+  const pick=()=>{pcs=live();pcs.sort((a,b)=>dist(a.q)-dist(b.q)||(+a.c.hp)-(+b.c.hp));return pcs[0]};let tg=pick();
   const atks=foeAtks(d.text);const sp=foeSpeed(d.text);
   if(!atks.length){await addMsg({kind:'sys',text:`${t.name} no tiene ataques definidos en su ficha: el DM debe jugar su turno.`,by:me});await nextTurn(false);return true}
-  const melee=atks.find(a=>a.r<=5),ranged=atks.find(a=>a.r>5);let at=melee||ranged,dd=dist(tg.q),moved=0;
-  if(dd>at.r+0.5){const mv=ranged&&dd<=ranged.r?0:Math.min(sp,Math.max(0,dd-5));if(mv>0){const mt=(tools||[]).find(x=>x.name==='move_token');try{if(mt)await mt.execute({name:t.name,toward:tg.c.name,feet:sp});}catch(_){}
-    const t2=S.toks.find(x=>x.id===t.id)||t;await wait(350);const t3=S.toks.find(x=>x.id===t.id)||t2;dd=feetDist(mp,[+t3.x,+t3.y],[+tg.q.x,+tg.q.y]);moved=1}
-   if(ranged&&dd<=ranged.r)at=ranged;else if(melee&&dd<=5.5)at=melee;else{await addMsg({kind:'sys',text:`${t.name} corre hacia ${tg.c.name} pero no llega a atacar (${Math.round(dd)} pies).`,by:me});await nextTurn(false);return true}}
-  else if(ranged&&dd>5.5&&dd<=ranged.r)at=ranged;
-  const ca=+tg.c.ac||10;const dis=(conds.includes('Envenenado')||conds.includes('Asustado')||conds.includes('Cegado')||(at.r<=5&&false))?'dis':(at.r<=5&&(tg.c.conds||[]).some(c=>['Tumbado','Paralizado','Inconsciente','Aturdido','Apresado'].includes(c))?true:false);
-  const r1=await doRoll('1d20'+(at.b>=0?'+':'')+at.b,t.name,`Ataque con ${at.n} a ${tg.c.name}`,dis,'dm');if(!r1)throw new Error('tirada');
-  const nat=+(/^\[(?:\d+,\s*)?(?:\d+→)?(\d+)/.exec(String(r1.detail||''))||[])[1]||0;const hit=nat===20||(nat!==1&&r1.total>=ca);let txt;
-  if(!hit){txt=`${t.name} ataca a ${tg.c.name} con ${at.n}: ${r1.total} contra CA ${ca}. Falla.`;await addMsg({kind:'sys',text:txt,by:me})}
-  else{const crit=nat===20;let ex=at.d;if(crit)ex=ex.replace(/(\d+)d(\d+)/g,(m,n,f)=>(2*n)+'d'+f);const r2=await doRoll(/d\d/.test(ex)?ex:String(ex),t.name,`Daño de ${at.n}${crit?' (crítico)':''}`,false,'dm');const dmg=Math.max(1,+(r2?.total)||1);
-   const uc=(tools||[]).find(x=>x.name==='update_character');if(uc)await uc.execute({name:tg.c.name,hp_change:-dmg,critico:crit,reason:`${t.name}: ${at.n}`});
-   txt=`${t.name} ataca a ${tg.c.name} con ${at.n}: ${r1.total} contra CA ${ca}. ${crit?'¡Crítico! ':'Impacta. '}${dmg} de daño.`;await addMsg({kind:'sys',text:txt,by:me})}
+  const melee=atks.find(a=>a.r<=5),ranged=atks.find(a=>a.r>5);let dd=dist(tg.q),moved=0;
+  /* movimiento: solo hasta quedar al alcance (5 pies cuerpo a cuerpo); con arma a distancia se queda a rango */
+  const needMove=!(ranged&&dd<=ranged.r)&&!(melee&&dd<=5.5);
+  if(needMove){const mt=(tools||[]).find(x=>x.name==='move_token');try{if(mt)await mt.execute({name:t.name,toward:tg.c.name,feet:sp})}catch(_){}await wait(450);dd=dist(tg.q);moved=1}
+  let at=(melee&&dd<=5.5)?melee:(ranged&&dd<=ranged.r?ranged:null);
+  if(!at){await addMsg({kind:'sys',text:`${t.name} corre hacia ${tg.c.name} pero no llega a atacar (${Math.round(dd)} pies).`,by:me});await nextTurn(false);return true}
+  /* Multiataque: la acción de Atacar da varios ataques con el mismo arma (o con los distintos de su ficha) */
+  let nA=1;const mm=/Multiataque[^.]*?\b(dos|tres|cuatro|2|3|4)\b/i.exec(String(d.text||''));if(/Multiataque/i.test(String(d.text||'')))nA=mm?({dos:2,tres:3,cuatro:4}[mm[1].toLowerCase()]||+mm[1]):2;
+  const lines=[];
+  for(let k=0;k<nA;k++){
+   if(+tg.c.hp<=0||tg.c.dead){tg=pick();if(!tg)break;}
+   const ddk=dist(tg.q);const ak=(melee&&ddk<=5.5)?melee:(ranged&&ddk<=ranged.r?ranged:at);const mel=ak.r<=5;
+   const tc=S.chars.find(x=>x.id===tg.c.id)?.conds||[];let adv=0,dsv=0;
+   if(['Envenenado','Asustado','Cegado','Tumbado'].some(x=>conds.includes(x)))dsv++;
+   if(['Paralizado','Inconsciente','Aturdido','Cegado','Petrificado','Apresado'].some(x=>tc.includes(x)))adv++;
+   if(tc.includes('Tumbado')){if(mel)adv++;else dsv++}
+   if(tc.includes('Invisible'))dsv++;
+   if(!mel&&live().some(x=>dist(x.q)<=5.5))dsv++;
+   const mode=adv&&!dsv?true:dsv&&!adv?'dis':false;
+   const ca=+tg.c.ac||10;
+   const r1=await doRoll('1d20'+(ak.b>=0?'+':'')+ak.b,t.name,`Ataque con ${ak.n} a ${tg.c.name}`,mode,'dm');if(!r1)throw new Error('tirada');
+   const nat=+(/^\[(?:\d+,\s*)?(?:\d+→)?(\d+)/.exec(String(r1.detail||''))||[])[1]||0;const hit=nat===20||(nat!==1&&r1.total>=ca);
+   if(!hit){lines.push(`${t.name} ataca a ${tg.c.name} con ${ak.n}: ${r1.total} contra CA ${ca}${mode===true?' (ventaja)':mode==='dis'?' (desventaja)':''}. Falla.`);continue}
+   const crit=nat===20||(mel&&ddk<=5.5&&['Paralizado','Inconsciente'].some(x=>tc.includes(x)));let ex=ak.d;if(crit)ex=ex.replace(/(\d+)d(\d+)/g,(m,n,f)=>(2*n)+'d'+f);
+   const r2=await doRoll(ex,t.name,`Daño de ${ak.n}${crit?' (crítico)':''}`,false,'dm');const dmg=Math.max(1,+(r2?.total)||1);
+   const uc=(tools||[]).find(x=>x.name==='update_character');if(uc)await uc.execute({name:tg.c.name,hp_change:-dmg,critico:crit,reason:`${t.name}: ${ak.n}`});
+   lines.push(`${t.name} ataca a ${tg.c.name} con ${ak.n}: ${r1.total} contra CA ${ca}${mode===true?' (ventaja)':mode==='dis'?' (desventaja)':''}. ${crit?'¡Crítico! ':'Impacta. '}${dmg} de daño.`);
+   await wait(250)}
+  const txt=lines.join('\n');await addMsg({kind:'sys',text:txt,by:me});
   try{if(sample&&S.camp?.dmMode!=='humano'){const nr=await sample([{role:'user',content:'Eres el DM de D&D. Resultado ya decidido por los dados (no lo cambies): '+txt+(moved?' (se movió hasta llegar).':'')+' Cuéntalo en UNA o DOS frases cortas, cruda y sin preguntas ni opciones, sin repetir números.'}],{modelTier:'quick',cache:false,tools:[]});const nt=String(nr?.text||'').trim();if(nt.length>6)await addMsg({kind:'dm',text:dedupeDM(nt),by:'dm'})}}catch(_){}
   await nextTurn(false);return true
  }catch(e){console.error('foeAutoTurn',e);S.foeDone=null;return false}finally{S.foeRun=false;S.dmRun=false}}
