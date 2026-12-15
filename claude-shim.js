@@ -157,6 +157,7 @@ async function callDM(body) {
     } catch (e) { r = null; j = { error: 'Sin conexión con la IA' }; }
     if (n < 2) await new Promise(ok => setTimeout(ok, 2000 * (n + 1)));
   }
+  if (!r || !r.ok) { try { let el = document.getElementById('aiBadge'); if (!el) { el = document.createElement('div'); el.id = 'aiBadge'; el.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99999;font:10px sans-serif;padding:2px 6px;border-radius:8px;background:#a30c;color:#fff;pointer-events:none'; document.body.appendChild(el); } el.style.background = '#a30c'; el.style.color = '#fff'; el.textContent = 'IA: error ' + String(j.error || (r && r.status) || '').slice(0, 90); } catch (e) {} }
   if (!r) throw Object.assign(new Error(j.error), { code: 'network' });
   if (!r.ok) throw Object.assign(new Error(j.error || ('IA ' + r.status)), { code: j.code || (r.status === 429 ? 'rate_limited' : 'error') });
   try {
