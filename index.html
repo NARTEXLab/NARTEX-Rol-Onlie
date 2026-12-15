@@ -154,6 +154,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
   </div>
  </section>
  <aside class="side right">
+  <div id="mineInv" class="card hide"></div>
   <div class="card dmonly"><h3>Dados</h3>
    <p id="rollHint" class="sub" style="font-size:13px;margin:6px 0 0"></p>
    <div class="freeroll">
@@ -1288,6 +1289,9 @@ button.pri{border-radius:10px;box-shadow:0 1px 0 rgba(255,210,160,.35) inset,0 3
 @media(min-width:701px){
  .tabs{position:sticky;top:0;z-index:20}
 }
+/* pantalla ancha: mochila a la derecha */
+#mineInv .rpginv{margin-top:0;border:0;padding:0;background:none}
+@media(max-width:1100px){#mineInv{display:none!important}}
 /* chat grande en móvil */
 @media(max-width:700px){
  .game{padding:4px 4px 0;gap:6px}
@@ -2475,7 +2479,7 @@ function lootIcon(it){const n=nk(it.name||'');const dd=it.phb&&dkGet(it.phb);con
  return /pocion|elixir|frasco|vial|antitox|antidoto|agua bendita|aceite/.test(n)?'🧪':/pergamino|libro|mapa|carta|nota/.test(n)?'📜':/moneda|oro|plata|gema|joya|diamante|rubi|perla/.test(n)?'💰':/llave/.test(n)?'🗝️':/anillo/.test(n)?'💍':/amuleto|collar|talisman|medallon/.test(n)?'📿':/escudo/.test(n)?'🛡️':/arco|ballesta|flecha|virote/.test(n)?'🏹':/hacha/.test(n)?'🪓':/martillo|maza|mazo/.test(n)?'🔨':/daga|espada|cimitarra|estoque|lanza|alabarda|tridente|arma/.test(n)||t==='arma'?'⚔️':/armadura|cota|coraza|yelmo|casco/.test(n)||t==='armadura'?'🥋':/herramienta|ganzua|kit|util/.test(n)||t==='herramienta'?'🧰':/antorcha|vela|lampara|linterna/.test(n)?'🔥':/racion|comida|pan|queso|carne|vino|cerveza/.test(n)?'🍖':/cuerda/.test(n)?'🪢':t==='conjuro'?'✨':'🎒'}
 function lootChime(){try{if(typeof soundOn!=='undefined'&&!soundOn)return;const c=ac();const o=sfxOut();if(!c||!o)return;const t0=c.currentTime;[[880,0],[1318.5,.09],[1760,.18]].forEach(([f,d])=>{const g=c.createGain();g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.16,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.5);const os=c.createOscillator();os.type='triangle';os.frequency.value=f;os.connect(g);g.connect(o);os.start(t0+d);os.stop(t0+d+.55)})}catch(_){}}
 function lootTarget(cid){const mine=myChar()?.id===cid;const vis=el=>{if(!el)return null;const r=el.getBoundingClientRect();return r.width>0&&r.height>0?r:null};
- let r=mine&&S.view==='mesa'?vis($('#mine .rpginv .bag'))||vis($('#mine')):null;let el=r?$('#mine .rpginv')||$('#mine'):null;
+ let r=mine&&S.view==='mesa'?vis($('#vMesa .rpginv .bag'))||vis($('#mine')):null;let el=r?$('#vMesa .rpginv')||$('#mine'):null;
  if(!r){el=$(`#tabs [data-v="${mine?'mesa':'pjs'}"]`);r=vis(el)}
  if(!r)return null;const x=Math.max(20,Math.min(innerWidth-20,r.left+r.width/2)),y=Math.max(20,Math.min(innerHeight-24,r.top+Math.min(40,r.height/2)));return{x,y,el}}
 function lootNext(){if(lootBusy||!lootQ.length)return;lootBusy=true;const L=lootQ.shift();const mine=myChar()?.id===L.cid;const it=L.it;
@@ -4789,7 +4793,7 @@ const b=e.target.closest('[data-fp],[data-fhp]');if(!b||!isDM())return;
  if(b.dataset.fp){S.fpOpen[b.dataset.fp]=!S.fpOpen[b.dataset.fp];renderMine();return}
  const[id,dl]=b.dataset.fhp.split(':');const t=S.toks.find(x=>x.id===id);if(!t||!(+t.maxHp>0))return;const hp=Math.max(0,Math.min(+t.maxHp,(+t.hp||0)+(+dl)));
  try{await tokRef(id).update({hp})}catch(_){say('No se pudo cambiar la vida.',2500)}});
-function renderMine(){try{const pf=$('#pjFoes');if(pf)pf.innerHTML=isDM()?'<h3 style="margin:0 0 4px">PNJ y enemigos</h3>'+foesPanelHtml():''}catch(_){}const el=$('#mine');if(!el)return;S.rqKeep={'#rqWho':$('#rqWho')?.value,'#rqWhat':$('#rqWhat')?.value,'#rqAdv':$('#rqAdv')?.value};if($('#memDlg').open)renderMemList();const p=myProf(),c=myChar();
+function renderMine(){try{const pf=$('#pjFoes');if(pf)pf.innerHTML=isDM()?'<h3 style="margin:0 0 4px">PNJ y enemigos</h3>'+foesPanelHtml():''}catch(_){}const el=$('#mine');if(!el)return;{const mi=$('#mineInv');if(mi){mi.innerHTML='';mi.classList.add('hide')}}const wide=matchMedia('(min-width:1101px)').matches;S.rqKeep={'#rqWho':$('#rqWho')?.value,'#rqWhat':$('#rqWhat')?.value,'#rqAdv':$('#rqAdv')?.value};if($('#memDlg').open)renderMemList();const p=myProf(),c=myChar();
  if(!S.cid||!db){el.classList.add('hide');return}el.classList.remove('hide');
  if(!p){el.innerHTML=`<p style="margin:0 0 10px">Todavía no has elegido quién eres en esta campaña.</p><button class="pri" data-prof-open style="width:100%">Elegir perfil</button>`;return}
  if(p.role==='dm'){const human=S.camp?.dmMode==='humano';el.innerHTML=`<div class="mh"><span class="dmi" style="width:60px;height:60px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3b3b44,#0e0e12);box-shadow:0 0 0 2px var(--gold)">${DMSVG.replace('<svg','<svg style="width:36px;height:36px"')}</span><div><b>Dungeon Master</b><small>${human?'Diriges tú; la IA te aconseja':'Supervisas a la IA'}</small></div></div>
@@ -4802,9 +4806,10 @@ function renderMine(){try{const pf=$('#pjFoes');if(pf)pf.innerHTML=isDM()?'<h3 s
  <div id="myReq2"></div><div class="freeroll">${atk.length?`<h4>Ataques</h4><div class="qa">${atk.map((a,i)=>`<button data-qatk="${i}" title="Tirada de ataque">${esc(a.name)} ${esc(a.bonus)}</button>${dmgExpr(a.damage)?`<button class="dmgb" data-qdmg="${i}" title="Tirar el daño">daño ${esc(dmgExpr(a.damage))}</button>`:''}`).join('')}</div>`:''}
  <h4>Pruebas y salvaciones</h4><div class="row"><select id="qaCheck" style="flex:1 1 140px" aria-label="Qué tirar">${checkOpts(c)}</select><button data-qcheck>Tirar</button></div>
  <label class="chk" style="margin-top:6px"><input type="checkbox" id="qaAdv"${adv?' checked':''}>Con ventaja</label></div>
- ${rpgInvHtml(c)}
+ ${wide?'':rpgInvHtml(c)}
  <div class="qa" style="margin-top:10px">${isDM()?'<button class="danger" data-openreset>Empezar de cero</button>':''}<button data-mem="${esc(c.id)}">Memoria${memCount(c.id)?' ('+memCount(c.id)+')':''}</button><button data-go="pjs">Ficha completa</button>${c.insp?'<button data-insp>Usar inspiración</button>':''}<button data-prof-open>Cambiar</button></div>`;
- if(keep)$('#qaCheck').value=keep;if(hpv)$('#mine .hpc input').value=hpv;try{renderReqs()}catch(_){}}
+ if(wide){const mi=$('#mineInv');if(mi){mi.innerHTML=rpgInvHtml(c);mi.classList.remove('hide')}}if(keep)$('#qaCheck').value=keep;if(hpv)$('#mine .hpc input').value=hpv;try{renderReqs()}catch(_){}}
+try{matchMedia('(min-width:1101px)').addEventListener('change',()=>{try{renderMine()}catch(_){}})}catch(_){}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-qatk],[data-qdmg],[data-qcheck],[data-insp],[data-dmmode],[data-mem],[data-memdm],[data-prof-open],[data-memdel]');if(!b)return;const c=myChar();const adv=$('#qaAdv')?.checked||false;
  try{if(b.dataset.profOpen!=null){openProf();return}
   if(b.dataset.dmmode){await db.doc(P.camp(S.cid)).update({dmMode:b.dataset.dmmode});say(b.dataset.dmmode==='humano'?'Diriges tú: la IA ya no responde sola, pero puedes pedirle sugerencias.':'La IA vuelve a dirigir la partida.',4000);return}
