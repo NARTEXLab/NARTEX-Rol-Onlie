@@ -1610,13 +1610,13 @@ const knownList=()=>Array.isArray(S.camp?.known)?S.camp.known:[];
 function knownLine(){const k=knownList();return 'LO QUE EL GRUPO CONOCE (nombres descubiertos en la partida): '+(k.length?k.join('; '):'nada todavía')+'.'}
 /* núcleo de reglas (dm-guia.json) siempre delante de la IA: se lee tal cual, sin memoria */
 const CORE_ALWAYS=['Prueba con d20: ventaja, desventaja, críticos, inspiración heroica, pruebas de grupo','Acciones 2024: atacar, ayudar, buscar, correr, destrabarse, esconderse, esquivar, estudiar, influir, magia, preparar, utilizar','Iniciativa, sorpresa y orden de turnos'];
-const CORE_COMBAT=['Procedimiento de un combate','Qué se puede hacer en un turno','Ataques','Daño, curación y muerte','Ataque de oportunidad','Cobertura, visión, luz y oscuridad','Movimiento especial: terreno difícil, trepar, nadar, saltar, volar, tamaño','Daño, resistencia, puntos de golpe temporales, salvaciones contra muerte','Concentración'];
+const CORE_COMBAT=['Procedimiento de un combate','Qué se puede hacer en un turno','Ataques','Daño, curación y muerte','Ataque de oportunidad','Concentración'];
 function guiaCore(){try{if(!GUIA?.rules)return'';let inC=false;try{inC=!!combat()?.on}catch(_){}const want=CORE_ALWAYS.concat(inC?CORE_COMBAT:[]);const seen=new Set();let out='',n=0;
- for(const t of want){const r=GUIA.rules.find(x=>x.t===t);if(!r||seen.has(r.id))continue;seen.add(r.id);const x=String(r.x||'');if(n+x.length>(inC?14000:5000))continue;out+='### '+r.t+'\n'+x+'\n';n+=x.length}
+ for(const t of want){const r=GUIA.rules.find(x=>x.t===t);if(!r||seen.has(r.id))continue;seen.add(r.id);const x=String(r.x||'');if(n+x.length>(inC?8000:4000))continue;out+='### '+r.t+'\n'+x+'\n';n+=x.length}
  return out?'REGLAS OFICIALES DE REFERENCIA (Manual del Jugador 2024 y Guía del DM; aplícalas TAL CUAL, sin cambiar números, alcances ni procedimientos):\n'+out+'\n':''}catch(_){return''}}
 function dmPrompt(){
  const c=S.camp||{};const q=S.msgs.slice(-8).map(m=>m.text||'').join(' ');
- const rules=pick('rules',9000,q),adv=pick('adv',9000,q);
+ const rules=pick('rules',4000,q),adv=pick('adv',4000,q);
  return`Eres ${c.dmName||'el Dungeon Master'}, el Dungeon Master de una partida de Dungeons & Dragons 5ª edición que un grupo de amigos juega online. Narra siempre en español de España.
 PERSONALIDAD Y ESTILO: ${c.dmPers||'Narrador justo, evocador y con buen ritmo.'}
 TONO: ${c.tone||'Épico'}. RIGOR CON LAS REGLAS: ${c.rigor||'Equilibrado'}. EXTENSIÓN: ${lenRule(c.len)}
