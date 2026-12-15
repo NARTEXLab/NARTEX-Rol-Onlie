@@ -1612,7 +1612,7 @@ function knownLine(){const k=knownList();return 'LO QUE EL GRUPO CONOCE (nombres
 const CORE_ALWAYS=['Prueba con d20: ventaja, desventaja, críticos, inspiración heroica, pruebas de grupo','Acciones 2024: atacar, ayudar, buscar, correr, destrabarse, esconderse, esquivar, estudiar, influir, magia, preparar, utilizar','Iniciativa, sorpresa y orden de turnos'];
 const CORE_COMBAT=['Procedimiento de un combate','Qué se puede hacer en un turno','Ataques','Daño, curación y muerte','Ataque de oportunidad','Concentración'];
 function guiaCore(){try{if(!GUIA?.rules)return'';let inC=false;try{inC=!!combat()?.on}catch(_){}const want=CORE_ALWAYS.concat(inC?CORE_COMBAT:[]);const seen=new Set();let out='',n=0;
- for(const t of want){const r=GUIA.rules.find(x=>x.t===t);if(!r||seen.has(r.id))continue;seen.add(r.id);const x=String(r.x||'');if(n+x.length>(inC?8000:4000))continue;out+='### '+r.t+'\n'+x+'\n';n+=x.length}
+ for(const t of want){const r=GUIA.rules.find(x=>x.t===t);if(!r||seen.has(r.id))continue;seen.add(r.id);const x=String(r.x||'');if(n+x.length>(inC?10500:4500))continue;out+='### '+r.t+'\n'+x+'\n';n+=x.length}
  return out?'REGLAS OFICIALES DE REFERENCIA (Manual del Jugador 2024 y Guía del DM; aplícalas TAL CUAL, sin cambiar números, alcances ni procedimientos):\n'+out+'\n':''}catch(_){return''}}
 function dmPrompt(){
  const c=S.camp||{};const q=S.msgs.slice(-8).map(m=>m.text||'').join(' ');
