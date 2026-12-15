@@ -2661,7 +2661,7 @@ function handErr(c,slot,idx){const inv=Array.isArray(c.inv)?c.inv:[],m=eqMap(c),
 
 /* ataque con arma aplicando propiedades, distancia, munición y economía de acciones. o:{dist,offhand,ventaja,desventaja,lanzar,reason} */
 const AMMOT={dardo:/dardo|aguja/,flecha:/flecha/,virote:/virote/,proyectil:/proyectil|bala de honda|piedra/,bala:/bala/,aguja:/aguja|dardo/};
-async function doAttack(c,wname,tname,o){o=o||{};const inv=Array.isArray(c.inv)?c.inv:[];let k=findInv(c,wname);let it=k>=0?inv[k]:null;
+async function doAttack(c,wname,tname,o){o=o||{};{const ow=S.dmgOwed?.[c.id];if(ow&&Date.now()-ow.ts<120000)return{error:`Ya tiró el ataque con ${ow.w} y acertó: falta la tirada de DAÑO, que la app ya le ha puesto. No pidas otro ataque; espera su daño.`}}const inv=Array.isArray(c.inv)?c.inv:[];let k=findInv(c,wname);let it=k>=0?inv[k]:null;
  let W=weapOf(it?it.name:wname);const unarmed=!!W?.u||/^(puno|golpe desarmado|desarmado)/.test(nk(wname));if(unarmed)W=weapOf('Golpe desarmado');
  const sheet=(c.atk||[]).find(a=>nk(a.name)&&(nk(wname).includes(nk(a.name))||nk(a.name).includes(nk(wname))));
  if(!it&&!unarmed&&!sheet)return{error:`${c.name} no lleva «${wname}»: no puede atacar con ella.`};
@@ -2710,7 +2710,7 @@ async function doAttack(c,wname,tname,o){o=o||{};const inv=Array.isArray(c.inv)?
  const dmg=die+(dmgMod?sg(dmgMod):'');
  const net=adv.length&&!dis.length?'ventaja':dis.length&&!adv.length?'desventaja':'normal';
  if(!inC&&!o.offhand){S.atkTurn=S.atkTurn||{};S.atkTurn[c.id]=(S.atkTurn[c.id]||0)+1}
- S.lastAtk=S.lastAtk||{};S.lastAtk[c.id]={w:W.n,off:!!o.offhand,ts:Date.now()};const label='Ataque con '+W.n+(o.offhand?' (mano secundaria, acción adicional)':'');const q=await requestRoll(c,label,'1d20'+sg(bonus),net,null,o.reason||'', 'dm',{atkW:W.n});
+ S.lastAtk=S.lastAtk||{};S.lastAtk[c.id]={w:W.n,off:!!o.offhand,ts:Date.now()};const label='Ataque con '+W.n+(o.offhand?' (mano secundaria, acción adicional)':'');const q=await requestRoll(c,label,'1d20'+sg(bonus),net,null,o.reason||'', 'dm',{atkW:W.n,tgt:tname||'',dmgDice:dmg,off:!!o.offhand});
  const defO=(()=>{try{const tk=tname&&findTok(tname);const f=tk&&tk.kind==='foe'?S.foes.find(x=>x.id===tk.ref):null;const df=f?foeDef(f.text):null;return df&&(df.res||df.inm||df.vul)?df:null}catch(_){return null}})();
  const rcI=(()=>{try{const tk=tname&&findTok(tname);const ri=foeReactInfo(tk);return ri&&ri.libre?{reacciones:ri.lista,nota:'El objetivo tiene REACCIÓN disponible: si el ataque acierta por poco o la regla lo permite, úsala con combat action reaction, name = el objetivo (Parada +2 CA a cuerpo a cuerpo, Escudo +5 CA, Contrahechizo si es un conjuro, etc.) y compara de nuevo con la CA nueva. Una por asalto.'}:null}catch(_){return null}})();
  const out={ataque:W.n,objetivo:tname||null,reacciones_objetivo:rcI||undefined,defensas_objetivo:defO?{resistencia:defO.res||undefined,inmunidad:defO.inm||undefined,vulnerabilidad:defO.vul||undefined,nota:'Aplícalo al daño según su tipo: resistencia = mitad, inmunidad = 0, vulnerabilidad = doble.'}:undefined,distancia_pies:dist,alcance:band,modo:net,motivos_ventaja:adv,motivos_desventaja:dis,economia:ecoN||undefined,
@@ -4157,10 +4157,19 @@ async function requestRoll(c,check,dice,mode,dc,reason,by,extra){if(by==='dm')(S
 /* sonido según el resultado: crítico acierta, pifia falla; si no, total contra CD o CA; sin umbral suena el de acierto */
 function reqSfx(q,r){if(!q||!r||(!q.sfxHit&&!q.sfxMiss))return null;const fx=natFx(q.expr,r.detail),th=+q.dc||+q.sfxDc||0;const ok=fx==='crit'?true:fx==='fumble'?false:th?(+r.total>=th):true;const k=String((ok?q.sfxHit:q.sfxMiss)||'').trim();if(!k)return null;
  playSfx(k,false);if(S.sid)db.doc(P.sess()).update({sfxEv:{k,far:false,ts:Date.now(),by:me}}).catch(()=>{});return k}
+async function atkFollow(q,r,c){if(!c||!q.dmgDice)return;const fx=natFx(q.expr,r.detail);let ca=null;try{const tk=q.tgt&&findTok(q.tgt);if(tk){if(tk.kind==='pc'){const pc=S.chars.find(x=>x.id===tk.ref);ca=pc?+pc.ac||null:null}else ca=+tokData(tk).ac||null}}catch(_){}
+ const hit=fx==='crit'?true:fx==='fumble'?false:ca?(+r.total>=ca):null;if(hit===null)return;
+ if(!hit){await addMsg({kind:'sys',text:`${c.name} falla el ataque con ${q.atkW}${ca?` (${r.total} contra CA ${ca})`:''}.`,by:me});return}
+ let dice=q.dmgDice;if(fx==='crit')dice=dice.replace(/(\d+)d(\d+)/g,(m,n,d)=>(2*(+n))+'d'+d);
+ S.dmgOwed=S.dmgOwed||{};S.dmgOwed[c.id]={ts:Date.now(),w:q.atkW};
+ await addMsg({kind:'sys',text:`${c.name} ${fx==='crit'?'¡crítico!':'impacta'} con ${q.atkW}${ca?` (${r.total} contra CA ${ca})`:''}: tira el daño.`,by:me});
+ await requestRoll(c,'Daño de '+q.atkW+(q.off?' (mano secundaria)':''),dice,null,null,fx==='crit'?'Crítico: dados de daño dobles':'','dm')}
 async function doReq(q,btn){if(!q||q.status!=='open')return;if(btn)btn.disabled=true;const c=S.chars.find(x=>x.id===q.charId);
  const r=await doRoll(q.expr,q.who,q.label+(q.reason?' · '+q.reason:''),q.adv==='adv'?true:q.adv==='dis'?'dis':false,c?.owner==='ia'?'ia':me);if(!r){if(btn)btn.disabled=false;return null}
  await db.doc(`${P.sess()}/reqs/${q.id}`).update({status:'done',total:r.total,detail:r.detail}).catch(()=>{});try{reqSfx(q,r)}catch(_){}
  if(q.cbInit||/^iniciativa$/i.test(q.label||''))await syncInit({[q.id]:r.total}).catch(()=>{});
+ if(q.atkW){try{await atkFollow(q,r,c)}catch(e){console.error('atkFollow',e)}}
+ if(/^da[nñ]o de /i.test(String(q.label||''))&&S.dmgOwed)delete S.dmgOwed[q.charId];
  if(q.heal){try{const t=S.chars.find(x=>x.id===q.heal);if(t){const was=+t.hp||0,R=hpCalc(t,Math.max(0,+r.total||0)),hp=R.nada?was:R.u.hp;if(!R.nada)await db.doc(P.chars()+'/'+t.id).update(R.u);await addMsg({kind:'sys',text:`${t.name} recupera ${hp-was} PG (${hp}/${t.maxHp||hp}).`,by:me});try{fxBanner('+'+(hp-was)+' PG','level')}catch(_){}}}catch(_){}}
  return r}
 let rqSeen=null;
