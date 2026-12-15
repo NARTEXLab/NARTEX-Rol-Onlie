@@ -136,6 +136,11 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 @media(max-width:1100px){.game{grid-template-columns:minmax(0,1fr) 260px}.game>.left{display:none}}
 @media(max-width:760px){.game{grid-template-columns:minmax(0,1fr)}.story{min-height:calc(100vh - 190px);max-height:none}.game>.right{order:2}}
 </style>
+<style id="nartex-mstats">
+.mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}
+.mstats div{background:light-dark(rgba(255,250,235,.6),rgba(255,236,200,.06));border:1px solid var(--line);border-radius:10px;padding:5px 2px;text-align:center;font:600 10px "Alegreya Sans SC","Alegreya Sans",sans-serif;letter-spacing:.03em;color:var(--mute);text-transform:uppercase;min-width:0}
+.mstats b{display:block;font:700 15px Cinzel,serif;color:var(--ink);letter-spacing:0;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
 <main id="vMesa" class="game hide">
  <section id="guide" class="card guide hide dmonly" aria-label="Primeros pasos"></section>
  <aside class="side left"><section id="mine" class="card mine"></section><div id="onl" class="hide"></div><div id="party" class="hide"></div></aside>
@@ -4802,7 +4807,7 @@ function renderMine(){try{const pf=$('#pjFoes');if(pf)pf.innerHTML=isDM()?'<h3 s
  if(p.role==='spec'||!c){el.innerHTML=`<p style="margin:0 0 10px">${p.role==='spec'?'Estás mirando la partida.':'Tu personaje ya no existe.'}</p><button data-prof-open style="width:100%">Cambiar de perfil</button>`;return}
  const keep=$('#qaCheck')?.value||'',adv=$('#qaAdv')?.checked||false,atk=Array.isArray(c.atk)?c.atk:[],hpv=$('#mine .hpc input')?.value||'';
  el.innerHTML=`<div class="mh">${avatar(c)}<div><b>${esc(c.name)}</b><small>${esc([c.race,(c.cls||'Aventurero')+' '+(c.level||1)].filter(Boolean).join(' · '))} · CA ${esc(c.ac??'—')}</small></div></div>
- ${hpBox(c,'m')}${statusLine(c)}${condsHtml('pc:'+c.id,Array.isArray(c.conds)?c.conds:[])}${condInfo(Array.isArray(c.conds)?c.conds:[])}
+ ${hpBox(c,'m')}${statusLine(c)}<div class="mstats"><div>CA<b>${esc(c.ac??'—')}</b></div><div>Iniciativa<b>${sgn(initMod(c))}</b></div><div>Velocidad<b>${esc(c.speed||'—')}</b></div><div>Compet.<b>${sgn(c.prof)}</b></div></div>${condsHtml('pc:'+c.id,Array.isArray(c.conds)?c.conds:[])}${condInfo(Array.isArray(c.conds)?c.conds:[])}
  <div id="myReq2"></div><div class="freeroll">${atk.length?`<h4>Ataques</h4><div class="qa">${atk.map((a,i)=>`<button data-qatk="${i}" title="Tirada de ataque">${esc(a.name)} ${esc(a.bonus)}</button>${dmgExpr(a.damage)?`<button class="dmgb" data-qdmg="${i}" title="Tirar el daño">daño ${esc(dmgExpr(a.damage))}</button>`:''}`).join('')}</div>`:''}
  <h4>Pruebas y salvaciones</h4><div class="row"><select id="qaCheck" style="flex:1 1 140px" aria-label="Qué tirar">${checkOpts(c)}</select><button data-qcheck>Tirar</button></div>
  <label class="chk" style="margin-top:6px"><input type="checkbox" id="qaAdv"${adv?' checked':''}>Con ventaja</label></div>
