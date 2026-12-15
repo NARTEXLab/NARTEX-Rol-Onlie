@@ -194,10 +194,11 @@ async function sample(input, opts = {}) {
   else for (const m of input) msgs.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: typeof m.content === 'string' ? m.content : JSON.stringify(m.content) });
   if (opts.images?.length) { const im = []; for (const b of opts.images) im.push(await b64(b)); msgs[msgs.length - 1].images = im; }
   const tools = opts.tools || [], byName = Object.fromEntries(tools.map(t => [t.name, t]));
-  const spec = tools.map(t => ({ name: t.name, description: t.description, inputSchema: fixSchema(t.inputSchema) }));
+  const shortT = /groq/i.test(opts.modelTier || '');
+  const spec = tools.map(t => ({ name: t.name, description: shortT ? String(t.description || '').slice(0, 260) : t.description, inputSchema: fixSchema(t.inputSchema) }));
   let full = '';
   for (let step = 0; step < 5; step++) {
-    const r = await callDM({ messages: msgs, system: opts.system, tools: spec, json: !!opts.json, maxTokens: opts.json ? 16384 : 8192, tier: /lite|fast|small|haiku|quick/i.test(opts.modelTier || '') ? 'lite' : 'main' });
+    const r = await callDM({ messages: msgs, system: opts.system, tools: spec, json: !!opts.json, maxTokens: opts.json ? 16384 : 8192, tier: /groq/i.test(opts.modelTier || '') ? 'groq' : /lite|fast|small|haiku|quick/i.test(opts.modelTier || '') ? 'lite' : 'main' });
     if (r.text) { full += (full && !full.endsWith('\n') ? '\n\n' : '') + r.text; try { opts.onText?.({ text: full }); } catch (e) {} }
     if (!r.calls?.length) return { text: full || r.text || '', provider: r.provider };
     msgs.push({ role: 'assistant', content: r.text || '', calls: r.calls });

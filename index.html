@@ -390,7 +390,7 @@ dialog details{border-top:1px solid var(--line);padding:6px 0}dialog summary{cur
    <div><label for="nsTrato">Trato con los jugadores</label><select id="nsTrato"><option value="amable">Amable</option><option value="neutral">Neutral</option><option value="socarron">Socarrón y pícaro</option><option value="borde">Borde y brusco</option></select></div>
    <div><label for="nsCrud">Crudeza</label><select id="nsCrud"><option value="suave">Suave</option><option value="realista">Realista</option><option value="brutal">Brutal y visceral</option></select></div>
    <div><label for="nsTono">Tono del narrador</label><select id="nsTono"><option value="normal">Normal</option><option value="macabro">Terror gore y sarcástico</option></select></div></div>
-   <label for="dmMdl" style="margin-top:8px;display:block">Modelo del DM (gasto de IA)</label><select id="dmMdl"><option value="auto">Automático (inteligente)</option><option value="normal">Inteligente (más lento)</option><option value="quick">Rápido (IA ligera, más tonta)</option></select>
+   <label for="dmMdl" style="margin-top:8px;display:block">Modelo del DM (gasto de IA)</label><select id="dmMdl"><option value="auto">Automático (inteligente)</option><option value="normal">Inteligente (más lento)</option><option value="quick">Rápido (IA ligera, más tonta)</option><option value="groq">Groq (más listo, prompt corto)</option></select>
    <label for="knTx" style="margin-top:8px;display:block">Conocido por el grupo (uno por línea; el DM solo usa estos nombres)</label><textarea id="knTx" rows="3" style="width:100%"></textarea>
    <label class="chk" style="margin-top:8px"><input type="checkbox" id="nsSfx" checked>Efectos de sonido mientras narra (lobos, cristales, truenos…)</label>
    <h4 style="margin:12px 0 4px">Detalles</h4><div id="narrOpts2" class="narr"></div></section>
@@ -1614,7 +1614,25 @@ const CORE_COMBAT=['Procedimiento de un combate','Qué se puede hacer en un turn
 function guiaCore(){try{if(!GUIA?.rules)return'';let inC=false;try{inC=!!combat()?.on}catch(_){}const want=CORE_ALWAYS.concat(inC?CORE_COMBAT:[]);const seen=new Set();let out='',n=0;
  for(const t of want){const r=GUIA.rules.find(x=>x.t===t);if(!r||seen.has(r.id))continue;seen.add(r.id);const x=String(r.x||'');if(n+x.length>(inC?10500:4500))continue;out+='### '+r.t+'\n'+x+'\n';n+=x.length}
  return out?'REGLAS OFICIALES DE REFERENCIA (Manual del Jugador 2024 y Guía del DM; aplícalas TAL CUAL, sin cambiar números, alcances ni procedimientos):\n'+out+'\n':''}catch(_){return''}}
+const DM_FINAL=`RECORDATORIO FINAL (cúmplelo siempre, por encima de lo demás): 1) Describe SOLO lo que pasa justo después de lo último que ha dicho o hecho el jugador, en pocas frases. 2) NO te adelantes: no hagas que los personajes crucen, entren, abran, hablen ni decidan; si algo aún no lo han hecho, no lo des por hecho ni pidas tiradas sobre ello. 3) Acaba preguntando qué hace el personaje. 4) No digas nombres ni datos que los personajes no conozcan. 5) Pide tirada solo si el jugador ya ha dicho qué hace y el fallo importa. 6) Responde solo al ÚLTIMO mensaje del jugador, una vez. 7) Si el jugador te corrige o se queja («no decidas por mí», «no me haces caso»), obedece: una frase de disculpa y retoma justo donde lo dejó, sin repetir lo anterior. 8) Cierra con «¿Qué haces?» o similar, sin sugerir adónde ir ni qué hacer. 9) Los personajes están donde estaban hasta que digan que se mueven. 10) En combate, si el jugador pregunta por un enemigo o dice que no le ataca, respóndele y haz actuar al enemigo en su turno. 11) La acción exacta que dice el jugador manda: si dice «abro la puerta principal», es esa puerta y no otra cosa. 12) Si hay duda o riesgo (forzar o abrir una cerradura o puerta, sigilo, trepar, cruzar algo peligroso, registrar un cadáver, escuchar, esquivar), NO lo resuelvas narrando: pide la tirada con ask_roll y su CD, y narra según el resultado. 13) Si el jugador pregunta qué ve u oye, respóndele directamente con lo que percibiría, usando lo que dice la aventura (si hay goblins bebiendo dentro, se oye jaleo). 14) NUNCA mates ni dejes inconsciente a un personaje por narración: solo cuando sus PG lleguen a 0 por daño aplicado; las salvaciones de muerte las tira el jugador con su botón. 15) Si te corrigen, una sola frase de disculpa (sin repetirla en cada mensaje) y sigues.`;
+function dmPromptCompact(){
+ const c=S.camp||{};const cut=(t,n)=>t&&t.length>n?t.slice(0,n)+'…':(t||'');
+ let lib='';try{lib=cut(libLines(),2500)}catch(_){}
+ let pv='';try{pv=prevSummaries()}catch(_){}
+ return`Eres ${c.dmName||'el Dungeon Master'}, el DM de una partida de D&D 5e (PHB 2024) que un grupo de amigos juega online. Narra en español de España.
+ESTILO: ${cut(c.dmPers||'Narrador justo, evocador y con buen ritmo.',300)} TONO: ${c.tone||'Épico'}. RIGOR: ${c.rigor||'Equilibrado'}. EXTENSIÓN: ${lenRule(c.len)}
+PUNTO DE VISTA: narra solo lo que los personajes perciben ahora mismo; no digas nombres, intenciones ni datos que no conozcan; no adelantes lo que va a pasar. ${knownLine()}
+USO DE HERRAMIENTAS: si un jugador tiene que tirar dados, usa ask_roll (o attack para ataques con arma; el daño lo pide la app); tus tiradas con roll_dice; PG, XP y objetos con update_character; combate con combat; reglas concretas con consultar. Escribir «tira X» en el texto NO crea el botón.
+PREMISA: ${cut(c.pitch,500)||'(libre)'}
+NOTAS DEL DM: ${cut(c.notes,1200)||'-'}
+${lib?lib+'\n':''}PERSONAJES:\n${S.chars.map(c2=>cut(charLine(c2),700)).join('\n')||'(aún no hay fichas)'}
+${pv?'RESUMEN ANTERIOR:\n'+cut(pv,800)+'\n':''}${curSess()?.sumTxt?'RESUMEN DE ESTA SESIÓN:\n'+cut(curSess().sumTxt,800)+'\n':''}LO ÚLTIMO QUE HA PASADO:\n${hist(8)||'(la sesión empieza ahora: abre la escena)'}
+${useHint()}
+${DM_FINAL}
+Escribe ahora tu siguiente intervención como DM, solo el texto narrativo.`;
+}
 function dmPrompt(){
+ if(S.camp?.dmModel==='groq')return dmPromptCompact();
  const c=S.camp||{};const q=S.msgs.slice(-8).map(m=>m.text||'').join(' ');
  const rules=pick('rules',3000,q),adv=pick('adv',3000,q);
  return`Eres ${c.dmName||'el Dungeon Master'}, el Dungeon Master de una partida de Dungeons & Dragons 5ª edición que un grupo de amigos juega online. Narra siempre en español de España.
@@ -1657,7 +1675,7 @@ ${prevSummaries()?`RESUMEN DE SESIONES ANTERIORES:\n${prevSummaries()}\n`:''}
 SESIÓN ACTUAL: ${curSess()?.title||''}
 ${curSess()?.sumTxt?'RESUMEN DE LO OCURRIDO ANTES EN ESTA SESIÓN (condensado):\n'+curSess().sumTxt+'\n':''}LO ÚLTIMO QUE HA PASADO:\n${hist()||'(la sesión empieza ahora: abre la escena)'}
 ${useHint()}
-RECORDATORIO FINAL (cúmplelo siempre, por encima de lo demás): 1) Describe SOLO lo que pasa justo después de lo último que ha dicho o hecho el jugador, en pocas frases. 2) NO te adelantes: no hagas que los personajes crucen, entren, abran, hablen ni decidan; si algo aún no lo han hecho, no lo des por hecho ni pidas tiradas sobre ello. 3) Acaba preguntando qué hace el personaje. 4) No digas nombres ni datos que los personajes no conozcan. 5) Pide tirada solo si el jugador ya ha dicho qué hace y el fallo importa. 6) Responde solo al ÚLTIMO mensaje del jugador, una vez. 7) Si el jugador te corrige o se queja («no decidas por mí», «no me haces caso»), obedece: una frase de disculpa y retoma justo donde lo dejó, sin repetir lo anterior. 8) Cierra con «¿Qué haces?» o similar, sin sugerir adónde ir ni qué hacer. 9) Los personajes están donde estaban hasta que digan que se mueven. 10) En combate, si el jugador pregunta por un enemigo o dice que no le ataca, respóndele y haz actuar al enemigo en su turno. 11) La acción exacta que dice el jugador manda: si dice «abro la puerta principal», es esa puerta y no otra cosa. 12) Si hay duda o riesgo (forzar o abrir una cerradura o puerta, sigilo, trepar, cruzar algo peligroso, registrar un cadáver, escuchar, esquivar), NO lo resuelvas narrando: pide la tirada con ask_roll y su CD, y narra según el resultado. 13) Si el jugador pregunta qué ve u oye, respóndele directamente con lo que percibiría, usando lo que dice la aventura (si hay goblins bebiendo dentro, se oye jaleo). 14) NUNCA mates ni dejes inconsciente a un personaje por narración: solo cuando sus PG lleguen a 0 por daño aplicado; las salvaciones de muerte las tira el jugador con su botón. 15) Si te corrigen, una sola frase de disculpa (sin repetirla en cada mensaje) y sigues.
+${DM_FINAL}
 Escribe ahora tu siguiente intervención como DM, solo el texto narrativo.`;
 }
 const TOOLS_ALL=[
@@ -1868,7 +1886,7 @@ async function fixUse(text){if(S.usedItem||!sample||!USE_RE.test(text))return;S.
  const names=S.chars.map(c=>c.name).join(', ');const tl=(tools||[]).filter(t=>t.name==='objeto'||t.name==='update_character');if(!tl.length)return;
  await sample([{role:'user',content:'Acabas de narrar esto en una partida de D&D:\n\n'+text.slice(-1800)+'\n\nPersonajes: '+names+'.\nSi la narración dice que un personaje usa, bebe o gasta un objeto de su mochila, llama AHORA a objeto (que=use_item) para que se descuente (una unidad menos; si era la única, desaparece). Si dice que un personaje recupera PG sin que quede una tirada pendiente (poción ya resuelta, conjuro, descanso, curación con cifra clara), llama a update_character con hp_change positivo igual a lo narrado. No narres nada más. Si no ocurre ninguna de las dos cosas, o la tirada de curación sigue pendiente, no llames a nada y responde solo «ok».'}],{modelTier:'quick',cache:false,tools:tl}).catch(()=>{})}
 /* modelo del DM: auto = barato en combate, normal fuera; resumen rodante para no reenviar toda la conversación */
-function dmTier(){const m=S.camp?.dmModel||'auto';if(m==='quick')return'quick';if(m==='normal')return'default';return'default'}
+function dmTier(){const m=S.camp?.dmModel||'auto';if(m==='quick')return'quick';if(m==='normal')return'default';if(m==='groq')return'groq';return'default'}
 async function rollSum(){if(!sample||S.sumBusy||!S.sid)return;const ms=(S.msgs||[]).filter(m=>m.ts);const KEEP=12;const cs=curSess()||{};const since=+cs.sumTs||0;
  const old=ms.slice(0,Math.max(0,ms.length-KEEP)).filter(m=>m.ts>since);if(old.length<14)return;S.sumBusy=true;
  try{const txt=old.map(m=>m.kind==='dm'?'[DM] '+String(m.text||'').slice(0,700):m.kind==='roll'?'[Tirada] '+m.who+': '+m.expr+' = '+m.total:'['+(m.who||m.name||'Jugador')+'] '+String(m.text||'').slice(0,300)).join('\n');
