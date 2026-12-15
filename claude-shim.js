@@ -197,7 +197,7 @@ async function sample(input, opts = {}) {
   const spec = tools.map(t => ({ name: t.name, description: t.description, inputSchema: fixSchema(t.inputSchema) }));
   let full = '';
   for (let step = 0; step < 10; step++) {
-    const r = await callDM({ messages: msgs, system: opts.system, tools: spec, json: !!opts.json, maxTokens: opts.json ? 16384 : 8192, tier: /lite|fast|small|haiku/i.test(opts.modelTier || '') ? 'lite' : 'main' });
+    const r = await callDM({ messages: msgs, system: opts.system, tools: spec, json: !!opts.json, maxTokens: opts.json ? 16384 : 8192, tier: /lite|fast|small|haiku|quick/i.test(opts.modelTier || '') ? 'lite' : 'main' });
     if (r.text) { full += (full && !full.endsWith('\n') ? '\n\n' : '') + r.text; try { opts.onText?.({ text: full }); } catch (e) {} }
     if (!r.calls?.length) return { text: full || r.text || '', provider: r.provider };
     msgs.push({ role: 'assistant', content: r.text || '', calls: r.calls });
