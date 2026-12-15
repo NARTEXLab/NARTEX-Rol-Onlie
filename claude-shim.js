@@ -196,7 +196,7 @@ async function sample(input, opts = {}) {
   const tools = opts.tools || [], byName = Object.fromEntries(tools.map(t => [t.name, t]));
   const spec = tools.map(t => ({ name: t.name, description: t.description, inputSchema: fixSchema(t.inputSchema) }));
   let full = '';
-  for (let step = 0; step < 10; step++) {
+  for (let step = 0; step < 5; step++) {
     const r = await callDM({ messages: msgs, system: opts.system, tools: spec, json: !!opts.json, maxTokens: opts.json ? 16384 : 8192, tier: /lite|fast|small|haiku|quick/i.test(opts.modelTier || '') ? 'lite' : 'main' });
     if (r.text) { full += (full && !full.endsWith('\n') ? '\n\n' : '') + r.text; try { opts.onText?.({ text: full }); } catch (e) {} }
     if (!r.calls?.length) return { text: full || r.text || '', provider: r.provider };
@@ -204,7 +204,7 @@ async function sample(input, opts = {}) {
     const results = [];
     for (const c of r.calls) {
       let out; try { const t = byName[c.name]; if (!t) throw new Error('herramienta desconocida'); const o = await t.execute(c.args || {}); out = typeof o === 'string' ? o : JSON.stringify(o ?? 'ok'); } catch (e) { out = 'Error: ' + (e.message || e); }
-      results.push({ id: c.id, name: c.name, out: out.slice(0, 6000) });
+      results.push({ id: c.id, name: c.name, out: out.slice(0, 3500) });
     }
     msgs.push({ role: 'tool', results });
   }
