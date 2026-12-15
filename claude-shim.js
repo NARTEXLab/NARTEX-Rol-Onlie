@@ -159,6 +159,15 @@ async function callDM(body) {
   }
   if (!r) throw Object.assign(new Error(j.error), { code: 'network' });
   if (!r.ok) throw Object.assign(new Error(j.error || ('IA ' + r.status)), { code: j.code || (r.status === 429 ? 'rate_limited' : 'error') });
+  try {
+    window.__lastAI = { provider: j.provider, model: j.model, degraded: !!j.degraded };
+    let el = document.getElementById('aiBadge');
+    if (!el) { el = document.createElement('div'); el.id = 'aiBadge'; el.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:99999;font:10px sans-serif;padding:2px 6px;border-radius:8px;background:#000a;color:#ccc;pointer-events:none'; document.body.appendChild(el); }
+    el.textContent = 'IA: ' + (j.model || j.provider || '?');
+    el.style.background = j.degraded ? '#a30c' : '#000a';
+    el.style.color = j.degraded ? '#fff' : '#ccc';
+    el.title = j.degraded ? 'Modelo de respaldo: el principal estaba saturado' : 'Modelo principal';
+  } catch (e) {}
   return j;
 }
 function fixSchema(sc) {
