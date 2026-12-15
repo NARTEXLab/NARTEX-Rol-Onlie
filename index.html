@@ -1616,7 +1616,7 @@ function guiaCore(){try{if(!GUIA?.rules)return'';let inC=false;try{inC=!!combat(
  return out?'REGLAS OFICIALES DE REFERENCIA (Manual del Jugador 2024 y Guía del DM; aplícalas TAL CUAL, sin cambiar números, alcances ni procedimientos):\n'+out+'\n':''}catch(_){return''}}
 function dmPrompt(){
  const c=S.camp||{};const q=S.msgs.slice(-8).map(m=>m.text||'').join(' ');
- const rules=pick('rules',4000,q),adv=pick('adv',4000,q);
+ const rules=pick('rules',3000,q),adv=pick('adv',3000,q);
  return`Eres ${c.dmName||'el Dungeon Master'}, el Dungeon Master de una partida de Dungeons & Dragons 5ª edición que un grupo de amigos juega online. Narra siempre en español de España.
 PERSONALIDAD Y ESTILO: ${c.dmPers||'Narrador justo, evocador y con buen ritmo.'}
 TONO: ${c.tone||'Épico'}. RIGOR CON LAS REGLAS: ${c.rigor||'Equilibrado'}. EXTENSIÓN: ${lenRule(c.len)}
@@ -1657,6 +1657,7 @@ ${prevSummaries()?`RESUMEN DE SESIONES ANTERIORES:\n${prevSummaries()}\n`:''}
 SESIÓN ACTUAL: ${curSess()?.title||''}
 ${curSess()?.sumTxt?'RESUMEN DE LO OCURRIDO ANTES EN ESTA SESIÓN (condensado):\n'+curSess().sumTxt+'\n':''}LO ÚLTIMO QUE HA PASADO:\n${hist()||'(la sesión empieza ahora: abre la escena)'}
 ${useHint()}
+RECORDATORIO FINAL (cúmplelo siempre, por encima de lo demás): 1) Describe SOLO lo que pasa justo después de lo último que ha dicho o hecho el jugador, en pocas frases. 2) NO te adelantes: no hagas que los personajes crucen, entren, abran, hablen ni decidan; si algo aún no lo han hecho, no lo des por hecho ni pidas tiradas sobre ello. 3) Acaba preguntando qué hace el personaje. 4) No digas nombres ni datos que los personajes no conozcan. 5) Pide tirada solo si el jugador ya ha dicho qué hace y el fallo importa.
 Escribe ahora tu siguiente intervención como DM, solo el texto narrativo.`;
 }
 const TOOLS_ALL=[
