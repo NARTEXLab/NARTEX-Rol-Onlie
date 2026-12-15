@@ -1657,7 +1657,7 @@ ${prevSummaries()?`RESUMEN DE SESIONES ANTERIORES:\n${prevSummaries()}\n`:''}
 SESIÓN ACTUAL: ${curSess()?.title||''}
 ${curSess()?.sumTxt?'RESUMEN DE LO OCURRIDO ANTES EN ESTA SESIÓN (condensado):\n'+curSess().sumTxt+'\n':''}LO ÚLTIMO QUE HA PASADO:\n${hist()||'(la sesión empieza ahora: abre la escena)'}
 ${useHint()}
-RECORDATORIO FINAL (cúmplelo siempre, por encima de lo demás): 1) Describe SOLO lo que pasa justo después de lo último que ha dicho o hecho el jugador, en pocas frases. 2) NO te adelantes: no hagas que los personajes crucen, entren, abran, hablen ni decidan; si algo aún no lo han hecho, no lo des por hecho ni pidas tiradas sobre ello. 3) Acaba preguntando qué hace el personaje. 4) No digas nombres ni datos que los personajes no conozcan. 5) Pide tirada solo si el jugador ya ha dicho qué hace y el fallo importa.
+RECORDATORIO FINAL (cúmplelo siempre, por encima de lo demás): 1) Describe SOLO lo que pasa justo después de lo último que ha dicho o hecho el jugador, en pocas frases. 2) NO te adelantes: no hagas que los personajes crucen, entren, abran, hablen ni decidan; si algo aún no lo han hecho, no lo des por hecho ni pidas tiradas sobre ello. 3) Acaba preguntando qué hace el personaje. 4) No digas nombres ni datos que los personajes no conozcan. 5) Pide tirada solo si el jugador ya ha dicho qué hace y el fallo importa. 6) Responde solo al ÚLTIMO mensaje del jugador, una vez. 7) Si el jugador te corrige o se queja («no decidas por mí», «no me haces caso»), obedece: una frase de disculpa y retoma justo donde lo dejó, sin repetir lo anterior. 8) Cierra con «¿Qué haces?» o similar, sin sugerir adónde ir ni qué hacer. 9) Los personajes están donde estaban hasta que digan que se mueven. 10) En combate, si el jugador pregunta por un enemigo o dice que no le ataca, respóndele y haz actuar al enemigo en su turno.
 Escribe ahora tu siguiente intervención como DM, solo el texto narrativo.`;
 }
 const TOOLS_ALL=[
@@ -2000,11 +2000,12 @@ async function fixTurn0(){const cb=combat();if(!cb?.on||cb.wait||!sample)return;
  const pcs=S.chars.map(c=>c.name+(c.owner==='ia'?' (IA)':'')+' CA '+c.ac+' PG '+c.hp+'/'+c.maxHp).join('; ');
  const r=await sample([{role:'user',content:'Eres el DM de una partida de D&D 5e (PHB 2024) en combate. Ahora es el turno de '+cur.name+' (enemigo o personaje llevado por la IA). Orden: '+cb.order.map(e=>e.name).join(' > ')+'. Personajes: '+pcs+'.\n'+estadoCombate()+'\nÚltimos mensajes:\n'+hist(6)+'\n\nJuega AHORA su turno completo sin esperar a nadie: si hace falta muévelo con move_token y ataca de verdad con roll_dice (1d20 + bonus contra la CA del objetivo; si acierta, tira el daño y aplícalo con update_character hp_change negativo al personaje). Elige el objetivo con inteligencia. Después llama a combat con action next. Si el siguiente turno también es de un enemigo, juégalo igual. Párate cuando le toque a un personaje de un jugador humano. '+(iaC?'Es el turno de '+cur.name+', personaje de la IA: tú solo haces la mecánica (mover, tirar, aplicar daño) y llamas a combat next. Tu texto final debe ser SOLO lo que dice '+cur.name+' en voz alta en primera persona (1 o 2 frases, como un jugador hablando, sin narrador ni comillas ni su nombre delante).':'Termina con una narración de 2 a 4 frases, cruda y sin florituras, de lo que han hecho los enemigos y el estado de los personajes, y di a quién le toca.')}],{modelTier:'quick',cache:false,tools:tl}).catch(()=>null);
  const t=String(r?.text||'').trim();if(t.length>2){if(iaC)await addMsg({kind:'pl',who:iaC.name,charId:iaC.id,text:t.replace(/^["«]|["»]$/g,''),by:'ia',ai:true});else if(t.length>6)await addMsg({kind:'dm',text:dedupeDM(t),by:'dm'})}}
+const TABID=Math.random().toString(36).slice(2,8);
 async function dmTurn(retry){
  if(!sample||S.busy)return;const cs=curSess();
- if(cs?.dmBusy&&cs.dmBusy.by!==me&&Date.now()-cs.dmBusy.at<90000){say('El DM ya está respondiendo a otro jugador.',4000);return}
+ if(cs?.dmBusy&&cs.dmBusy.by!==me+'|'+TABID&&Date.now()-cs.dmBusy.at<90000){say('El DM ya está respondiendo a otro jugador.',4000);return}
  const oocRun=!!S.oocNext;S.oocNext=false;S.busy=true;S.rolledT=false;S.turnReqs=new Set();S.atkTurn={};S.gaveItem=false;S.usedItem=false;$('#bDM').disabled=true;let last=0;
- try{await db.doc(P.sess()).update({dmBusy:{by:me,at:Date.now()}})}catch(e){}
+ try{await db.doc(P.sess()).update({dmBusy:{by:me+'|'+TABID,at:Date.now()}})}catch(e){}
  try{await guia()}catch(_){}
  showLive('');
  try{
