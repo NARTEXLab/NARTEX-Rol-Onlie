@@ -164,7 +164,7 @@ async function callDM(body) {
     window.__lastAI = { provider: j.provider, model: j.model, degraded: !!j.degraded, why: j.why };
     let el = document.getElementById('aiBadge');
     if (!el) { el = document.createElement('div'); el.id = 'aiBadge'; el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:56px;z-index:99999;font:12px sans-serif;padding:4px 10px;border-radius:10px;max-width:92vw;text-align:center;pointer-events:none'; document.body.appendChild(el); }
-    el.textContent = 'IA: ' + (j.model || j.provider || '?') + (j.degraded ? ' (respaldo' + (j.why ? ': ' + j.why : '') + ')' : '');
+    el.textContent = 'IA: ' + (j.model || j.provider || '?') + (j.own ? ' · clave ' + j.own : '') + (j.degraded ? ' (respaldo' + (j.why ? ': ' + j.why : '') + ')' : '');
     el.style.background = j.degraded ? '#b00020' : '#000b';
     el.style.color = '#fff';
   } catch (e) {}
@@ -198,10 +198,10 @@ async function sample(input, opts = {}) {
   const spec = tools.map(t => ({ name: t.name, description: shortT ? String(t.description || '').slice(0, 260) : t.description, inputSchema: fixSchema(t.inputSchema) }));
   let full = '';
   for (let step = 0; step < 5; step++) {
-    const r = await callDM({ messages: msgs, system: opts.system, tools: spec, json: !!opts.json, maxTokens: opts.json ? 16384 : 8192, tier: /groq/i.test(opts.modelTier || '') ? 'groq' : /lite|fast|small|haiku|quick/i.test(opts.modelTier || '') ? 'lite' : 'main' });
+    const r = await callDM({ camp: window.__nartexCid || undefined, messages: msgs, system: opts.system, tools: spec, json: !!opts.json, maxTokens: opts.json ? 16384 : 8192, tier: /groq/i.test(opts.modelTier || '') ? 'groq' : /lite|fast|small|haiku|quick/i.test(opts.modelTier || '') ? 'lite' : 'main' });
     if (r.text) { full += (full && !full.endsWith('\n') ? '\n\n' : '') + r.text; try { opts.onText?.({ text: full }); } catch (e) {} }
     if (!r.calls?.length) return { text: full || r.text || '', provider: r.provider };
-    msgs.push({ role: 'assistant', content: r.text || '', calls: r.calls });
+    msgs.push({ role: 'assistant', content: r.text || '', calls: r.calls, raw: r.raw, rawProv: r.rawProv });
     const results = [];
     for (const c of r.calls) {
       let out; try { const t = byName[c.name]; if (!t) throw new Error('herramienta desconocida'); const o = await t.execute(c.args || {}); out = typeof o === 'string' ? o : JSON.stringify(o ?? 'ok'); } catch (e) { out = 'Error: ' + (e.message || e); }
@@ -217,6 +217,60 @@ sample.json = async (ask, opts = {}) => {
   try { return JSON.parse(t); } catch (e) { const m = t.match(/[\[{][\s\S]*[\]}]/); if (m) return JSON.parse(m[0]); throw e; }
 };
 sample.limits = async () => ({ images: true });
+
+/* ---------- clave de IA propia ---------- */
+async function keyApi(body) {
+  const s = (await sb.auth.getSession()).data.session; if (!s) throw new Error('Inicia sesión');
+  const r = await fetch(CFG.url + '/functions/v1/' + (CFG.fn || 'dm'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token, apikey: CFG.key }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('Error ' + r.status)); return j;
+}
+const AI_PROVS = {
+  claude: { n: 'Claude (Anthropic)', url: 'https://console.anthropic.com/settings/keys', models: [['claude-opus-5-5', 'Claude Opus 5.5 · el más listo (unos 4 $ / 20 $ por millón)'], ['claude-sonnet-5-5', 'Claude Sonnet 5.5 · equilibrado (2 $ / 10 $)'], ['claude-haiku-5-5', 'Claude Haiku 5.5 · barato (0,10 $ / 0,50 $)']] },
+  openai: { n: 'ChatGPT (OpenAI)', url: 'https://platform.openai.com/api-keys', models: [['', 'El mejor disponible (automático)']] },
+  gemini: { n: 'Gemini (Google)', url: 'https://aistudio.google.com/apikey', models: [['', 'El mejor Flash disponible (automático)']] },
+  groq: { n: 'Groq', url: 'https://console.groq.com/keys', models: [['openai/gpt-oss-120b', 'gpt-oss-120b']] },
+  openrouter: { n: 'OpenRouter (muchos modelos)', url: 'https://openrouter.ai/keys', models: [['anthropic/claude-sonnet-5.5', 'Claude Sonnet 5.5'], ['', 'Otro (escríbelo abajo)']] }
+};
+async function openAiKey() {
+  let d = document.getElementById('aiKeyDlg');
+  if (!d) {
+    d = document.createElement('dialog'); d.id = 'aiKeyDlg';
+    d.style.cssText = 'max-width:440px;width:92vw;border:1px solid #5a4630;border-radius:12px;background:#1c1712;color:#eee;padding:16px;font-size:15px';
+    d.innerHTML = `<h3 style="margin:0 0 6px">Mi clave de IA</h3>
+<p style="font-size:13px;opacity:.85;margin:0 0 10px">Si pones tu propia clave, el DM usa tu IA y gasta de tu cuenta. Es secreta: solo la guarda el servidor, nadie la ve (ni tú después). Sin clave se usa la IA gratis de la web. Ojo: el plan Pro de Claude no sirve, hace falta saldo en la API.</p>
+<div id="akNow" style="font-size:13px;margin-bottom:8px"></div>
+<label style="display:block;margin-top:6px">Proveedor</label><select id="akProv" style="width:100%"></select>
+<p style="font-size:12px;margin:4px 0"><a id="akLink" target="_blank" rel="noopener" style="color:#e8b96a">Conseguir una clave</a></p>
+<label style="display:block;margin-top:6px">Modelo</label><select id="akModel" style="width:100%"></select>
+<input id="akModelTxt" placeholder="Nombre del modelo (opcional)" style="width:100%;margin-top:6px;display:none">
+<label style="display:block;margin-top:6px">Clave</label><input id="akKey" type="password" autocomplete="off" placeholder="Pega aquí la clave" style="width:100%">
+<label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px"><input type="checkbox" id="akShare" checked>Usarla también para los jugadores de mis partidas (si soy el DM)</label>
+<p id="akMsg" style="font-size:13px;min-height:18px;margin:8px 0"></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button id="akDel" class="danger">Quitar mi clave</button><button id="akClose">Cerrar</button><button id="akSave" class="pri">Guardar y probar</button></div>`;
+    document.body.appendChild(d);
+    const $ = id => d.querySelector('#' + id);
+    $('akProv').innerHTML = Object.entries(AI_PROVS).map(([k, p]) => `<option value="${k}">${p.n}</option>`).join('');
+    const fillModels = () => { const p = AI_PROVS[$('akProv').value]; $('akLink').href = p.url; $('akModel').innerHTML = p.models.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); $('akModelTxt').style.display = ($('akProv').value === 'openrouter' && !$('akModel').value) || $('akProv').value === 'openai' ? 'block' : 'none'; };
+    $('akProv').onchange = fillModels; $('akModel').onchange = fillModels;
+    $('akClose').onclick = () => d.close();
+    $('akSave').onclick = async () => {
+      const b = $('akSave'); b.disabled = true; $('akMsg').textContent = 'Probando la clave…';
+      try { const j = await keyApi({ action: 'key_set', provider: $('akProv').value, model: $('akModelTxt').style.display !== 'none' && $('akModelTxt').value.trim() ? $('akModelTxt').value.trim() : $('akModel').value, key: $('akKey').value.trim(), share: $('akShare').checked }); $('akKey').value = ''; $('akMsg').textContent = '✔ Guardada. Funciona con ' + (j.model || 'tu modelo') + '.'; await refresh(); }
+      catch (e) { $('akMsg').textContent = '✖ ' + e.message; } finally { b.disabled = false; }
+    };
+    $('akDel').onclick = async () => { $('akMsg').textContent = 'Quitando…'; try { await keyApi({ action: 'key_del' }); $('akMsg').textContent = 'Clave quitada. Vuelves a la IA gratis.'; await refresh(); } catch (e) { $('akMsg').textContent = '✖ ' + e.message; } };
+    async function refresh() {
+      try { const k = await keyApi({ action: 'key_get' });
+        if (k.provider) { $('akNow').innerHTML = '<b>Tienes una clave guardada:</b> ' + AI_PROVS[k.provider].n + ' (…' + k.last4 + ')' + (k.model ? ', ' + k.model : '') + '. Para cambiar solo el modelo, deja la clave vacía.'; $('akProv').value = k.provider; fillModels(); if ([...$('akModel').options].some(o => o.value === k.model)) $('akModel').value = k.model; else { $('akModelTxt').value = k.model || ''; } $('akShare').checked = k.share; $('akDel').style.display = ''; }
+        else { $('akNow').textContent = 'No tienes clave: usas la IA gratis.'; $('akDel').style.display = 'none'; }
+      } catch (e) { $('akNow').textContent = 'No se pudo leer: ' + e.message; }
+    }
+    d._refresh = refresh; fillModels();
+  }
+  d.querySelector('#akMsg').textContent = ''; d.showModal(); d._refresh();
+}
+window.nartexAiKey = openAiKey;
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#setAiKey')) { e.preventDefault(); openAiKey(); } });
 
 /* ---------- puente ---------- */
 window.__claudeReal = {
