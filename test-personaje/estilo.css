@@ -1,0 +1,31 @@
+:root{--bg:#14100d;--card:#211a15;--line:#3a2e24;--gold:#d8b46a;--red:#a3262a;--txt:#efe6d8;--mut:#a8998a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#2a1d16,var(--bg) 60%);color:var(--txt);font:17px/1.45 Georgia,'Times New Roman',serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:1.7em;color:var(--gold);text-align:center;margin:.4em 0 .2em;letter-spacing:.5px}
+h2{color:var(--gold);font-size:1.15em;margin:1.6em 0 .6em;border-bottom:1px solid var(--line);padding-bottom:.3em}
+p.sub{text-align:center;color:var(--mut);margin:0 0 1.4em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.q{font-weight:bold;margin-bottom:10px}
+.q small{color:var(--gold);margin-right:6px}
+label.op{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer;font-family:system-ui,sans-serif;font-size:.95em}
+label.op:hover{border-color:var(--gold)}
+label.op input{accent-color:var(--red);margin-top:3px}
+label.op b{color:var(--gold);min-width:1.2em}
+label.op:has(input:checked){background:#3a221c;border-color:var(--red)}
+.card.falta{border-color:var(--red);box-shadow:0 0 0 2px #a3262a55}
+input[type=text],input[type=email],input[type=password],textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#120e0b;color:var(--txt);font:inherit}
+textarea{min-height:110px;font-family:system-ui,sans-serif;font-size:.95em}
+button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:13px 20px;font:bold 1em system-ui,sans-serif;cursor:pointer;width:100%;margin-top:12px}
+button.sec{background:transparent;border:1px solid var(--gold);color:var(--gold)}
+button:disabled{opacity:.5;cursor:default}
+.barra{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.barra div{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--gold);width:0;transition:width .2s}
+.barra span{font:12px system-ui;color:var(--mut)}
+.err{color:#ff8a80;font-family:system-ui;font-size:.9em;margin-top:8px}
+.ok{color:#9ccc65}
+.res{white-space:pre-wrap;font-size:1.05em}
+.logo{display:block;margin:10px auto 0;width:64px;height:64px}
+.hidden{display:none!important}
+.fila{display:flex;gap:8px}.fila button{margin-top:8px}
