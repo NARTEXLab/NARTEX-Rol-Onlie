@@ -61,7 +61,7 @@
         <label class="op" style="justify-content:center;margin-top:8px"><input id="fotoIn" type="file" accept="image/*" style="display:none"><span id="fotoTxt">📷 Añadir foto del personaje</span></label>
         <button id="bFotoQuitar" class="sec hidden" style="width:auto;padding:8px 14px;margin-top:4px">Quitar foto</button>
       </div>
-      <p class="sug" style="margin-top:0">La IA la crea con el Manual del Jugador (nivel 1, sin expansiones), sus respuestas y sus peticiones. Si quieres algo concreto, escríbelo aquí.</p>
+      <p class="sug" style="margin-top:0">La IA la crea con el Manual del Jugador 2024 (nivel 1), sus respuestas y sus peticiones. Si quieres algo concreto, escríbelo aquí.</p>
       <textarea id="hInd" style="min-height:70px" placeholder="Opcional. Ej.: que sea firbolg druida; no quiere ser humano; que lleve escudo"></textarea>
       <button id="bHoja">Crear hoja de personaje</button>
       <div id="hEstado" class="cargando"></div>
@@ -173,8 +173,7 @@ function calcular(h) {
   const cls = window.PHB.clases[h.clase] || null;
   const dg = cls ? cls.dg : (+h.dado_golpe || 8);
   let pg = dg + mod(tot.CON);
-  if (/colinas/i.test(h.subraza || '')) pg += 1;
-  if (/drac[oó]nico/i.test(h.subclase || '') && /hechicer/i.test(h.clase || '')) pg += 1;
+  if (/enano/i.test(h.raza || '')) pg += 1;
   const hab = lista(h.habilidades), per = lista(h.pericia);
   const skills = Object.entries(window.PHB.habilidades).map(([n, c]) => {
     const p = hab.some(x => x.toLowerCase() === n.toLowerCase()), e = per.some(x => x.toLowerCase() === n.toLowerCase());
@@ -186,10 +185,9 @@ function calcular(h) {
   if (ak) { const [b0, cap] = ARM[ak]; const dx = Math.min(mod(tot.DES), cap); ca = b0 + dx; caTxt = `${ak} ${b0}` + (cap ? ` + DES ${fm(dx)}` : ''); }
   else if (/b[aá]rbaro/i.test(h.clase)) { ca = 10 + mod(tot.DES) + mod(tot.CON); caTxt = 'sin armadura: 10 + DES + CON'; }
   else if (/monje/i.test(h.clase)) { ca = 10 + mod(tot.DES) + mod(tot.SAB); caTxt = 'sin armadura: 10 + DES + SAB'; }
-  else if (/drac[oó]nico/i.test(h.subclase || '') && /hechicer/i.test(h.clase)) { ca = 13 + mod(tot.DES); caTxt = 'resistencia dracónica: 13 + DES'; }
   else { ca = 10 + mod(tot.DES); caTxt = 'sin armadura: 10 + DES'; }
   if (h.escudo === true || /escudo/i.test(an)) { ca += 2; caTxt += ' + escudo 2'; }
-  const salv = lista(h.salvaciones).length ? lista(h.salvaciones) : (cls ? cls.salv.split(/,\s*/) : []);
+  const salv = cls ? cls.salv.split(/,\s*/).map(c => NOMCAR[c] || c) : lista(h.salvaciones);
   return { tot, dg, pg, ca, caTxt, skills, salv, pasiva: 10 + skills.find(s => s.n === 'Percepción').v, ini: mod(tot.DES) };
 }
 
@@ -216,7 +214,7 @@ function pintarHoja(h) {
     </div>
     <h3>Características</h3>
     <div class="car">${CAR.map(c => `<div><small>${NOMCAR[c]}</small><b>${k.tot[c]}</b><i>${fm(mod(k.tot[c]))}</i></div>`).join('')}</div>
-    <p class="sug">Matriz estándar ${CAR.map(c => `${c} ${+h.base?.[c] || 10}${+h.bonos?.[c] ? fm(+h.bonos[c]) : ''}`).join(' · ')}</p>
+    <p class="sug">Matriz estándar + trasfondo: ${CAR.map(c => `${c} ${+h.base?.[c] || 10}${+h.bonos?.[c] ? fm(+h.bonos[c]) : ''}`).join(' · ')}</p>
     <h3>Salvaciones y habilidades</h3>
     <p><b>Salvaciones:</b> ${k.salv.map(s => { const c = s.trim().slice(0, 3).toUpperCase(); return `${e(s)} ${CAR.includes(c) ? fm(mod(k.tot[c]) + 2) : ''}`; }).join(', ')}</p>
     <p><b>Habilidades con competencia:</b> ${k.skills.filter(s => s.p).map(s => `${s.n} ${fm(s.v)}`).join(', ') || '—'}</p>
@@ -226,6 +224,8 @@ function pintarHoja(h) {
     <h3>Ataques</h3>${ul(h.ataques)}
     <h3>Rasgos de raza</h3>${ul(h.rasgos_raza)}
     <h3>Rasgos de clase y trasfondo</h3>${ul(h.rasgos_clase)}
+    <h3>Dote de origen</h3>${ul(h.dote_origen)}
+    ${lista(h.maestria).length ? `<h3>Maestría con armas</h3>${ul(h.maestria)}` : ''}
     ${(lista(cj.trucos).length || lista(cj.nivel1).length) ? `<h3>Conjuros</h3><p><b>Trucos:</b> ${e(lista(cj.trucos).join(', '))}</p><p><b>Nivel 1:</b> ${e(lista(cj.nivel1).join(', '))}</p>${cj.notas ? `<p class="sug">${e(cj.notas)}</p>` : ''}` : ''}
     <h3>Equipo</h3>${ul(h.equipo)}
     <h3>Personalidad</h3>
@@ -246,18 +246,18 @@ PG ${k.pg} · CA ${k.ca} · Velocidad ${h.velocidad || ''} · Iniciativa ${fm(k.
 ${CAR.map(c => `${c} ${k.tot[c]} (${fm(mod(k.tot[c]))})`).join(' · ')}
 Salvaciones: ${k.salv.join(', ')}
 Habilidades: ${k.skills.filter(s => s.p).map(s => `${s.n} ${fm(s.v)}`).join(', ')}
-Idiomas: ${lista(h.idiomas).join(', ')}` + L2('Ataques', h.ataques) + L2('Rasgos de raza', h.rasgos_raza) + L2('Rasgos de clase y trasfondo', h.rasgos_clase) +
+Idiomas: ${lista(h.idiomas).join(', ')}` + L2('Ataques', h.ataques) + L2('Rasgos de raza', h.rasgos_raza) + L2('Rasgos de clase y trasfondo', h.rasgos_clase) + L2('Dote de origen', h.dote_origen) + L2('Maestría con armas', h.maestria) +
   ((lista(cj.trucos).length || lista(cj.nivel1).length) ? `\nConjuros: trucos ${lista(cj.trucos).join(', ')}; nivel 1 ${lista(cj.nivel1).join(', ')}` : '') + L2('Equipo', h.equipo) +
   `\n\nRasgo: ${h.personalidad?.rasgo || ''}\nIdeal: ${h.personalidad?.ideal || ''}\nVínculo: ${h.personalidad?.vinculo || ''}\nDefecto: ${h.personalidad?.defecto || ''}\n\nApariencia: ${h.apariencia || ''}\n\nHistoria: ${h.historia || ''}`;
 }
 
-const ESQUEMA = `{"nombre_personaje":"nombre de fantasía original (no de libros ni películas)","raza":"exactamente una de las razas del resumen","subraza":"o vacío","clase":"exactamente una de las clases del resumen","subclase":"la elegida si se elige a nivel 1, o 'Se elige a nivel N (sugerencia: X)'","trasfondo":"uno del resumen","alineamiento":"p. ej. Neutral bueno","base":{"FUE":0,"DES":0,"CON":0,"INT":0,"SAB":0,"CAR":0},"bonos":{"FUE":0,"DES":0,"CON":0,"INT":0,"SAB":0,"CAR":0},"salvaciones":["Fuerza","Constitución"],"habilidades":["nombres exactos de las habilidades con competencia: de clase + trasfondo + raza"],"pericia":[],"competencias":["armaduras, armas, herramientas"],"idiomas":["Común","..."],"armadura":"una de: ninguna, acolchada, cuero, cuero tachonado, pieles, camisote de mallas, cota de escamas, coraza, semiplacas, cota de anillas, cota de mallas, bandas, placas","escudo":false,"velocidad":"9 m","ataques":["Arma: +X al ataque, daño 1d8+Y tipo"],"rasgos_raza":["Rasgo: explicación breve"],"rasgos_clase":["Rasgo: explicación breve (incluye el rasgo del trasfondo)"],"conjuros":{"trucos":[],"nivel1":[],"notas":"CD y bonificador de ataque de conjuro"},"equipo":["..."],"personalidad":{"rasgo":"","ideal":"","vinculo":"","defecto":""},"apariencia":"3-4 frases","historia":"5-8 frases","por_que":"2-4 frases relacionando su test con la elección","alternativas":["2 alternativas cortas de raza/clase"]}`;
+const ESQUEMA = `{"nombre_personaje":"nombre de fantasía original (no de libros ni películas)","raza":"exactamente una de las razas del resumen","subraza":"o vacío","clase":"exactamente una de las clases del resumen","subclase":"Se elige a nivel 3 (sugerencia: X)","trasfondo":"uno del resumen","dote_origen":["dote del trasfondo: efecto breve","(humano) dote extra"],"maestria":["arma: propiedad de maestría"],"alineamiento":"p. ej. Neutral bueno","base":{"FUE":0,"DES":0,"CON":0,"INT":0,"SAB":0,"CAR":0},"bonos":{"FUE":0,"DES":0,"CON":0,"INT":0,"SAB":0,"CAR":0,"_nota":"solo +2/+1 o +1/+1/+1 en las 3 del trasfondo"},"habilidades":["nombres exactos de las habilidades con competencia: de clase + trasfondo + raza"],"pericia":[],"competencias":["armaduras, armas, herramientas"],"idiomas":["Común","..."],"armadura":"una de: ninguna, acolchada, cuero, cuero tachonado, pieles, camisote de mallas, cota de escamas, coraza, semiplacas, cota de anillas, cota de mallas, bandas, placas","escudo":false,"velocidad":"9 m","ataques":["Arma: +X al ataque, daño 1d8+Y tipo"],"rasgos_raza":["Rasgo: explicación breve"],"rasgos_clase":["Rasgo: explicación breve (incluye el rasgo del trasfondo)"],"conjuros":{"trucos":[],"nivel1":[],"notas":"CD y bonificador de ataque de conjuro"},"equipo":["..."],"personalidad":{"rasgo":"","ideal":"","vinculo":"","defecto":""},"apariencia":"3-4 frases","historia":"5-8 frases","por_que":"2-4 frases relacionando su test con la elección","alternativas":["2 alternativas cortas de raza/clase"]}`;
 
 $('bHoja').onclick = async () => {
   const r = actual;
   const resp = r.respuestas.map((l, i) => `${i + 1}. ${P[i][0]} → ${l}) ${P[i][1][L.indexOf(l)]}`).join('\n');
-  const system = `Eres un Dungeon Master experto en D&D 5ª edición. Creas personajes de NIVEL 1 usando SOLO el Manual del Jugador (2014, sin expansiones). Escribes en español de España, con nombres oficiales en español.
-Reglas: características con la matriz estándar (15, 14, 13, 12, 10, 8, cada valor una vez) en "base"; los aumentos raciales van aparte en "bonos" (semielfo: CAR +2 y +1 a otras dos; humano: +1 a todas). Primero suma base + bonos y usa SIEMPRE esos valores finales para los modificadores. Calcula bien los ataques (competencia +2) y la CD de conjuros (8 + 2 + mod). Bárbaro, Explorador, Guerrero, Monje, Paladín y Pícaro NO tienen conjuros a nivel 1 (deja conjuros vacío). Habilidades: exactamente el número que da la clase, más las del trasfondo y la raza, sin repetir. Respeta siempre las peticiones del jugador y las indicaciones del DM, aunque contradigan el test. Si piden algo de fuera del manual (por ejemplo «como Spiderman»), tradúcelo a la combinación del manual que más se parezca y explícalo en por_que.
+  const system = `Eres un Dungeon Master experto en D&D 5ª edición. Creas personajes de NIVEL 1 usando SOLO el Manual del Jugador 2024 (reglas revisadas de 5ª edición). Escribes en español de España, con nombres oficiales en español.
+Reglas: características con la matriz estándar (15, 14, 13, 12, 10, 8, cada valor una vez) en "base"; en 2024 la especie NO da aumentos: los da el TRASFONDO, en "bonos", +2 a una y +1 a otra (o +1 a tres) SOLO entre las tres características de ese trasfondo; la suma de bonos es 3. Cada trasfondo da su dote de origen; el humano gana otra dote de origen. Toda subclase se elige a nivel 3. Primero suma base + bonos y usa SIEMPRE esos valores finales para los modificadores. Calcula bien los ataques (competencia +2) y la CD de conjuros (8 + 2 + mod). Bárbaro, Guerrero, Monje y Pícaro NO tienen conjuros a nivel 1 (deja conjuros vacío); Explorador y Paladín sí tienen 2 conjuros preparados de nivel 1 y ningún truco. Bárbaro, Explorador, Paladín y Pícaro eligen 2 armas para Maestría y Guerrero 3. Habilidades: exactamente el número que da la clase, más las del trasfondo y la raza, sin repetir. Respeta siempre las peticiones del jugador y las indicaciones del DM, aunque contradigan el test. Si piden algo de fuera del manual (por ejemplo «como Spiderman»), tradúcelo a la combinación del manual que más se parezca y explícalo en por_que.
 RESUMEN DEL MANUAL:\n${JSON.stringify(window.PHB)}
 Responde SOLO con un objeto JSON con esta forma:\n${ESQUEMA}`;
   const user = `Jugador: ${r.nombre}\n\nRespuestas del test (A protagonista de acción, B social/adaptable, C analítico, D intenso/individualista, E protector, F caótico/creativo):\n${resp}\n\nPeticiones del jugador: ${r.peticion || 'ninguna'}\nIndicaciones del DM: ${$('hInd').value.trim() || 'ninguna'}`;
@@ -269,10 +269,11 @@ Responde SOLO con un objeto JSON con esta forma:\n${ESQUEMA}`;
     if (!res.ok) throw new Error(j.error || 'error ' + res.status);
     const t = String(j.text || '').replace(/^```(?:json)?\s*|\s*```$/g, '').trim();
     let h; try { h = JSON.parse(t); } catch { const m = t.match(/\{[\s\S]*\}/); h = JSON.parse(m[0]); }
-    if (!/bardo|brujo|cl[eé]rigo|druida|hechicer|mago/i.test(h.clase || '')) h.conjuros = { trucos: [], nivel1: [], notas: '' };
+    if (!/bardo|brujo|cl[eé]rigo|druida|hechicer|mago|explorador|palad/i.test(h.clase || '')) h.conjuros = { trucos: [], nivel1: [], notas: '' };
     const arr = CAR.map(c => +h.base?.[c]).sort((a, b) => b - a).join(',');
     pintarHoja(h);
-    if (arr !== '15,14,13,12,10,8') { $('hEstado').textContent = 'Ojo: la IA no ha usado bien la matriz estándar. Créala otra vez.'; $('bHoja').disabled = false; return; }
+    const sumaB = CAR.reduce((s, c) => s + (+h.bonos?.[c] || 0), 0);
+    if (arr !== '15,14,13,12,10,8' || sumaB !== 3) { $('hEstado').textContent = 'Ojo: la IA no ha repartido bien las características (matriz estándar o aumentos del trasfondo). Créala otra vez.'; $('bHoja').disabled = false; return; }
     $('hEstado').textContent = 'Hoja creada. Revísala y dale a «Guardar hoja» si te vale, o cambia las indicaciones y créala otra vez.';
   } catch (e) { $('hEstado').textContent = 'No se ha podido crear la hoja: ' + (e.message || e) + '. Prueba otra vez.'; }
   $('bHoja').disabled = false;
