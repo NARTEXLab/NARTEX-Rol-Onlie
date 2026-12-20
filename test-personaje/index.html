@@ -24,6 +24,7 @@
 
   <!-- Paso 2: el test -->
   <section id="pTest" class="hidden">
+    <button id="bAtras" class="sec" style="width:auto;padding:8px 14px;margin:0">← Volver</button>
     <h1>Test de creación de personaje</h1>
     <p class="sub">Hola, <b id="saludo"></b>. Marca una opción por pregunta (o la que más se acerque). No hay respuestas buenas ni malas. Sé honesto, no “estratégico”.</p>
     <div class="barra"><div><i id="progreso"></i></div><span id="cuenta"></span></div>
@@ -92,10 +93,14 @@ function empezar() {
   if (nom.length < 2) { $('eNombre').textContent = 'Escribe tu nombre.'; return; }
   st.nombre = nom; st.resp = st.resp || {}; guardar();
   $('saludo').textContent = nom; $('peticion').value = st.pet || ''; ver('pTest'); marcar(); scrollTo(0, 0);
+  if (location.hash !== '#test') history.pushState(null, '', '#test');
 }
 $('bEmpezar').onclick = empezar;
 $('peticion').addEventListener('input', () => { st.pet = $('peticion').value; guardar(); });
 $('nombre').onkeydown = e => { if (e.key === 'Enter') empezar(); };
+const aPortada = () => { $('eNombre').textContent = ''; $('bEmpezar').textContent = Object.keys(st.resp || {}).length ? 'Seguir con el test' : 'Empezar el test'; ver('pNombre'); scrollTo(0, 0); };
+$('bAtras').onclick = () => { if (location.hash === '#test') history.back(); else aPortada(); };
+addEventListener('popstate', () => { if (location.hash !== '#test' && !$('pTest').classList.contains('hidden')) aPortada(); });
 
 $('bEnviar').onclick = async () => {
   const faltan = P.map((_, i) => i + 1).filter(i => !(st.resp || {})[i]);
@@ -143,7 +148,7 @@ $('bOtra').onclick = e => { e.preventDefault(); st = {}; guardar(); history.repl
 const idUrl = new URLSearchParams(location.search).get('id');
 if (idUrl && /^[0-9a-f-]{36}$/i.test(idUrl)) { st.id = idUrl; guardar(); }
 if (st.id) mostrarFin();
-else if (st.nombre) { $('nombre').value = st.nombre; empezar(); }
+else if (st.nombre) { $('nombre').value = st.nombre; if (location.hash) history.replaceState(null, '', location.pathname + location.search); aPortada(); }
 </script>
 </body>
 </html>
