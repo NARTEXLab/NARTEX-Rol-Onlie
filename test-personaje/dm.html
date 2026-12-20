@@ -15,6 +15,15 @@
 .cnt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.cnt span{font:13px system-ui;background:#120e0b;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 .cnt span.top{border-color:var(--gold);color:var(--gold)}
 .sug{font:14px system-ui;color:var(--mut)}.sug b{color:var(--txt)}
+.hoja{font:15px/1.5 system-ui}.hoja h3{color:var(--gold);font:bold 1.05em Georgia,serif;margin:16px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.hoja .top{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.hoja .top div,.car div{background:#120e0b;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.hoja small{display:block;color:var(--mut);font-size:12px}
+.car{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;text-align:center}
+.car b{display:block;font-size:1.3em;color:var(--txt)}.car i{font-style:normal;color:var(--gold)}
+@media(max-width:480px){.car{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hoja ul{margin:4px 0;padding-left:20px}
+.cargando{color:var(--gold);font:14px system-ui;margin-top:10px}
 </style>
 </head>
 <body>
@@ -45,6 +54,20 @@
       <div class="fila"><button id="bWa" class="sec">Copiar para WhatsApp</button><button id="bIA" class="sec">Copiar respuestas para una IA</button></div>
       <div id="dMsg" class="err"></div>
     </div>
+    <div class="card">
+      <div class="q">Hoja de personaje</div>
+      <div id="fotoBox" style="text-align:center;margin-bottom:10px">
+        <img id="foto" alt="Foto del personaje" class="hidden" style="max-width:100%;max-height:340px;border-radius:12px;border:1px solid var(--line)">
+        <label class="op" style="justify-content:center;margin-top:8px"><input id="fotoIn" type="file" accept="image/*" style="display:none"><span id="fotoTxt">📷 Añadir foto del personaje</span></label>
+        <button id="bFotoQuitar" class="sec hidden" style="width:auto;padding:8px 14px;margin-top:4px">Quitar foto</button>
+      </div>
+      <p class="sug" style="margin-top:0">La IA la crea con el Manual del Jugador (nivel 1, sin expansiones), sus respuestas y sus peticiones. Si quieres algo concreto, escríbelo aquí.</p>
+      <textarea id="hInd" style="min-height:70px" placeholder="Opcional. Ej.: que sea firbolg druida; no quiere ser humano; que lleve escudo"></textarea>
+      <button id="bHoja">Crear hoja de personaje</button>
+      <div id="hEstado" class="cargando"></div>
+      <div id="hoja" class="hoja"></div>
+      <div id="hBotones" class="fila hidden"><button id="bHojaGuardar">Guardar hoja</button><button id="bHojaCopiar" class="sec">Copiar hoja</button></div>
+    </div>
     <div class="card" id="dPetBox"><div class="q">Comentarios o peticiones</div><div id="dPet" class="res"></div></div>
     <div class="card"><div class="q">Respuestas</div><div id="dResp"></div></div>
     <button id="bBorrar" class="sec" style="border-color:#a3262a;color:#ff8a80">Borrar estas respuestas</button>
@@ -53,6 +76,7 @@
 
 <script src="../config.js"></script>
 <script src="preguntas.js"></script>
+<script src="ref-phb.js"></script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 const C = window.NARTEX_CONFIG;
@@ -109,6 +133,7 @@ function abrir(r) {
   }).join('');
   $('dPet').textContent = r.peticion || ''; $('dPetBox').classList.toggle('hidden', !r.peticion);
   $('dRes').value = r.resultado || ''; $('dMsg').textContent = '';
+  $('hInd').value = ''; $('hEstado').textContent = ''; pintarHoja(r.hoja || null); pintarFoto(r.foto || null);
 }
 
 async function copiar(txt, ok) {
@@ -133,6 +158,160 @@ $('bGuardar').onclick = async () => {
   actual.resultado = res || null;
   $('dMsg').innerHTML = '<span class="ok">Guardado. El jugador ya lo ve en su página.</span>';
 };
+// ---------- Hoja de personaje ----------
+const CAR = ['FUE', 'DES', 'CON', 'INT', 'SAB', 'CAR'];
+const NOMCAR = { FUE: 'Fuerza', DES: 'Destreza', CON: 'Constitución', INT: 'Inteligencia', SAB: 'Sabiduría', CAR: 'Carisma' };
+const mod = v => Math.floor((v - 10) / 2), fm = n => (n >= 0 ? '+' : '') + n;
+const lista = x => Array.isArray(x) ? x.filter(Boolean) : (x ? [String(x)] : []);
+let hojaActual = null;
+
+function calcular(h) {
+  const tot = {}; for (const c of CAR) tot[c] = (+h.base?.[c] || 10) + (+h.bonos?.[c] || 0);
+  const R = window.PHB.razas;
+  if (!R[h.raza]) { const p = Object.keys(R).find(x => Object.keys(R[x].sub).some(s => s.toLowerCase() === String(h.raza).toLowerCase())); if (p) { h.subraza = h.subraza && h.subraza !== h.raza ? h.subraza : h.raza; h.raza = p; } }
+  if (h.subraza === h.raza) h.subraza = '';
+  const cls = window.PHB.clases[h.clase] || null;
+  const dg = cls ? cls.dg : (+h.dado_golpe || 8);
+  let pg = dg + mod(tot.CON);
+  if (/colinas/i.test(h.subraza || '')) pg += 1;
+  if (/drac[oó]nico/i.test(h.subclase || '') && /hechicer/i.test(h.clase || '')) pg += 1;
+  const hab = lista(h.habilidades), per = lista(h.pericia);
+  const skills = Object.entries(window.PHB.habilidades).map(([n, c]) => {
+    const p = hab.some(x => x.toLowerCase() === n.toLowerCase()), e = per.some(x => x.toLowerCase() === n.toLowerCase());
+    return { n, c, p, v: mod(tot[c]) + (p ? 2 : 0) + (e ? 2 : 0) };
+  });
+  const ARM = { 'acolchada': [11, 9], 'cuero tachonado': [12, 9], 'cuero': [11, 9], 'pieles': [12, 2], 'camisote de mallas': [13, 2], 'cota de escamas': [14, 2], 'coraza': [14, 2], 'semiplacas': [15, 2], 'cota de anillas': [14, 0], 'cota de mallas': [16, 0], 'bandas': [17, 0], 'placas': [18, 0] };
+  const an = String(h.armadura || 'ninguna').toLowerCase(), ak = Object.keys(ARM).find(x => an.includes(x));
+  let ca, caTxt;
+  if (ak) { const [b0, cap] = ARM[ak]; const dx = Math.min(mod(tot.DES), cap); ca = b0 + dx; caTxt = `${ak} ${b0}` + (cap ? ` + DES ${fm(dx)}` : ''); }
+  else if (/b[aá]rbaro/i.test(h.clase)) { ca = 10 + mod(tot.DES) + mod(tot.CON); caTxt = 'sin armadura: 10 + DES + CON'; }
+  else if (/monje/i.test(h.clase)) { ca = 10 + mod(tot.DES) + mod(tot.SAB); caTxt = 'sin armadura: 10 + DES + SAB'; }
+  else if (/drac[oó]nico/i.test(h.subclase || '') && /hechicer/i.test(h.clase)) { ca = 13 + mod(tot.DES); caTxt = 'resistencia dracónica: 13 + DES'; }
+  else { ca = 10 + mod(tot.DES); caTxt = 'sin armadura: 10 + DES'; }
+  if (h.escudo === true || /escudo/i.test(an)) { ca += 2; caTxt += ' + escudo 2'; }
+  const salv = lista(h.salvaciones).length ? lista(h.salvaciones) : (cls ? cls.salv.split(/,\s*/) : []);
+  return { tot, dg, pg, ca, caTxt, skills, salv, pasiva: 10 + skills.find(s => s.n === 'Percepción').v, ini: mod(tot.DES) };
+}
+
+function pintarHoja(h) {
+  hojaActual = h;
+  $('hBotones').classList.toggle('hidden', !h);
+  if (!h) { $('hoja').innerHTML = ''; return; }
+  const k = calcular(h), e = esc;
+  const ul = a => lista(a).length ? '<ul>' + lista(a).map(x => `<li>${e(x)}</li>`).join('') + '</ul>' : '<p class="sug">—</p>';
+  const cj = h.conjuros || {};
+  $('hoja').innerHTML = `
+    <h3>${e(actual.nombre)}${h.nombre_personaje ? ' · ' + e(h.nombre_personaje) : ''}</h3>
+    <div class="top">
+      <div><small>Raza</small>${e(h.raza)}${h.subraza ? ' (' + e(h.subraza) + ')' : ''}</div>
+      <div><small>Clase y nivel</small>${e(h.clase)} 1</div>
+      <div><small>Subclase</small>${e(h.subclase || '—')}</div>
+      <div><small>Trasfondo</small>${e(h.trasfondo)}</div>
+      <div><small>Alineamiento</small>${e(h.alineamiento)}</div>
+      <div><small>Puntos de golpe</small>${k.pg} (d${k.dg})</div>
+      <div><small>Clase de armadura</small>${k.ca} <span class="sug">(${e(k.caTxt)})</span></div>
+      <div><small>Velocidad</small>${e(h.velocidad || '9 m')}</div>
+      <div><small>Iniciativa · Competencia</small>${fm(k.ini)} · +2</div>
+      <div><small>Percepción pasiva</small>${k.pasiva}</div>
+    </div>
+    <h3>Características</h3>
+    <div class="car">${CAR.map(c => `<div><small>${NOMCAR[c]}</small><b>${k.tot[c]}</b><i>${fm(mod(k.tot[c]))}</i></div>`).join('')}</div>
+    <p class="sug">Matriz estándar ${CAR.map(c => `${c} ${+h.base?.[c] || 10}${+h.bonos?.[c] ? fm(+h.bonos[c]) : ''}`).join(' · ')}</p>
+    <h3>Salvaciones y habilidades</h3>
+    <p><b>Salvaciones:</b> ${k.salv.map(s => { const c = s.trim().slice(0, 3).toUpperCase(); return `${e(s)} ${CAR.includes(c) ? fm(mod(k.tot[c]) + 2) : ''}`; }).join(', ')}</p>
+    <p><b>Habilidades con competencia:</b> ${k.skills.filter(s => s.p).map(s => `${s.n} ${fm(s.v)}`).join(', ') || '—'}</p>
+    <p class="sug">Resto: ${k.skills.filter(s => !s.p).map(s => `${s.n} ${fm(s.v)}`).join(', ')}</p>
+    <p><b>Otras competencias:</b> ${e(lista(h.competencias).join('; ') || '—')}</p>
+    <p><b>Idiomas:</b> ${e(lista(h.idiomas).join(', ') || '—')}</p>
+    <h3>Ataques</h3>${ul(h.ataques)}
+    <h3>Rasgos de raza</h3>${ul(h.rasgos_raza)}
+    <h3>Rasgos de clase y trasfondo</h3>${ul(h.rasgos_clase)}
+    ${(lista(cj.trucos).length || lista(cj.nivel1).length) ? `<h3>Conjuros</h3><p><b>Trucos:</b> ${e(lista(cj.trucos).join(', '))}</p><p><b>Nivel 1:</b> ${e(lista(cj.nivel1).join(', '))}</p>${cj.notas ? `<p class="sug">${e(cj.notas)}</p>` : ''}` : ''}
+    <h3>Equipo</h3>${ul(h.equipo)}
+    <h3>Personalidad</h3>
+    <p><b>Rasgo:</b> ${e(h.personalidad?.rasgo)}<br><b>Ideal:</b> ${e(h.personalidad?.ideal)}<br><b>Vínculo:</b> ${e(h.personalidad?.vinculo)}<br><b>Defecto:</b> ${e(h.personalidad?.defecto)}</p>
+    <h3>Apariencia</h3><p>${e(h.apariencia)}</p>
+    <h3>Historia</h3><p style="white-space:pre-wrap">${e(h.historia)}</p>
+    <h3>Por qué encaja con su test</h3><p>${e(h.por_que)}</p>
+    ${lista(h.alternativas).length ? `<h3>Alternativas</h3>${ul(h.alternativas)}` : ''}`;
+}
+
+function textoHoja(h) {
+  const k = calcular(h), cj = h.conjuros || {};
+  const L2 = (t, a) => lista(a).length ? `\n${t}:\n` + lista(a).map(x => '- ' + x).join('\n') : '';
+  return `HOJA DE PERSONAJE · ${actual.nombre}${h.nombre_personaje ? ' (' + h.nombre_personaje + ')' : ''}
+Raza: ${h.raza}${h.subraza ? ' (' + h.subraza + ')' : ''} · Clase: ${h.clase} 1${h.subclase ? ' · Subclase: ' + h.subclase : ''}
+Trasfondo: ${h.trasfondo} · Alineamiento: ${h.alineamiento}
+PG ${k.pg} · CA ${k.ca} · Velocidad ${h.velocidad || ''} · Iniciativa ${fm(k.ini)} · Competencia +2 · Percepción pasiva ${k.pasiva}
+${CAR.map(c => `${c} ${k.tot[c]} (${fm(mod(k.tot[c]))})`).join(' · ')}
+Salvaciones: ${k.salv.join(', ')}
+Habilidades: ${k.skills.filter(s => s.p).map(s => `${s.n} ${fm(s.v)}`).join(', ')}
+Idiomas: ${lista(h.idiomas).join(', ')}` + L2('Ataques', h.ataques) + L2('Rasgos de raza', h.rasgos_raza) + L2('Rasgos de clase y trasfondo', h.rasgos_clase) +
+  ((lista(cj.trucos).length || lista(cj.nivel1).length) ? `\nConjuros: trucos ${lista(cj.trucos).join(', ')}; nivel 1 ${lista(cj.nivel1).join(', ')}` : '') + L2('Equipo', h.equipo) +
+  `\n\nRasgo: ${h.personalidad?.rasgo || ''}\nIdeal: ${h.personalidad?.ideal || ''}\nVínculo: ${h.personalidad?.vinculo || ''}\nDefecto: ${h.personalidad?.defecto || ''}\n\nApariencia: ${h.apariencia || ''}\n\nHistoria: ${h.historia || ''}`;
+}
+
+const ESQUEMA = `{"nombre_personaje":"nombre de fantasía original (no de libros ni películas)","raza":"exactamente una de las razas del resumen","subraza":"o vacío","clase":"exactamente una de las clases del resumen","subclase":"la elegida si se elige a nivel 1, o 'Se elige a nivel N (sugerencia: X)'","trasfondo":"uno del resumen","alineamiento":"p. ej. Neutral bueno","base":{"FUE":0,"DES":0,"CON":0,"INT":0,"SAB":0,"CAR":0},"bonos":{"FUE":0,"DES":0,"CON":0,"INT":0,"SAB":0,"CAR":0},"salvaciones":["Fuerza","Constitución"],"habilidades":["nombres exactos de las habilidades con competencia: de clase + trasfondo + raza"],"pericia":[],"competencias":["armaduras, armas, herramientas"],"idiomas":["Común","..."],"armadura":"una de: ninguna, acolchada, cuero, cuero tachonado, pieles, camisote de mallas, cota de escamas, coraza, semiplacas, cota de anillas, cota de mallas, bandas, placas","escudo":false,"velocidad":"9 m","ataques":["Arma: +X al ataque, daño 1d8+Y tipo"],"rasgos_raza":["Rasgo: explicación breve"],"rasgos_clase":["Rasgo: explicación breve (incluye el rasgo del trasfondo)"],"conjuros":{"trucos":[],"nivel1":[],"notas":"CD y bonificador de ataque de conjuro"},"equipo":["..."],"personalidad":{"rasgo":"","ideal":"","vinculo":"","defecto":""},"apariencia":"3-4 frases","historia":"5-8 frases","por_que":"2-4 frases relacionando su test con la elección","alternativas":["2 alternativas cortas de raza/clase"]}`;
+
+$('bHoja').onclick = async () => {
+  const r = actual;
+  const resp = r.respuestas.map((l, i) => `${i + 1}. ${P[i][0]} → ${l}) ${P[i][1][L.indexOf(l)]}`).join('\n');
+  const system = `Eres un Dungeon Master experto en D&D 5ª edición. Creas personajes de NIVEL 1 usando SOLO el Manual del Jugador (2014, sin expansiones). Escribes en español de España, con nombres oficiales en español.
+Reglas: características con la matriz estándar (15, 14, 13, 12, 10, 8, cada valor una vez) en "base"; los aumentos raciales van aparte en "bonos" (semielfo: CAR +2 y +1 a otras dos; humano: +1 a todas). Primero suma base + bonos y usa SIEMPRE esos valores finales para los modificadores. Calcula bien los ataques (competencia +2) y la CD de conjuros (8 + 2 + mod). Bárbaro, Explorador, Guerrero, Monje, Paladín y Pícaro NO tienen conjuros a nivel 1 (deja conjuros vacío). Habilidades: exactamente el número que da la clase, más las del trasfondo y la raza, sin repetir. Respeta siempre las peticiones del jugador y las indicaciones del DM, aunque contradigan el test. Si piden algo de fuera del manual (por ejemplo «como Spiderman»), tradúcelo a la combinación del manual que más se parezca y explícalo en por_que.
+RESUMEN DEL MANUAL:\n${JSON.stringify(window.PHB)}
+Responde SOLO con un objeto JSON con esta forma:\n${ESQUEMA}`;
+  const user = `Jugador: ${r.nombre}\n\nRespuestas del test (A protagonista de acción, B social/adaptable, C analítico, D intenso/individualista, E protector, F caótico/creativo):\n${resp}\n\nPeticiones del jugador: ${r.peticion || 'ninguna'}\nIndicaciones del DM: ${$('hInd').value.trim() || 'ninguna'}`;
+  $('bHoja').disabled = true; $('hEstado').textContent = 'Creando la hoja… (unos segundos)';
+  try {
+    const res = await fetch(`${C.url}/functions/v1/${C.fn}`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.key, Authorization: 'Bearer ' + C.key },
+      body: JSON.stringify({ system, messages: [{ role: 'user', content: user }], json: true, maxTokens: 6000, tier: 'groq', temperature: 0.7 }) });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j.error || 'error ' + res.status);
+    const t = String(j.text || '').replace(/^```(?:json)?\s*|\s*```$/g, '').trim();
+    let h; try { h = JSON.parse(t); } catch { const m = t.match(/\{[\s\S]*\}/); h = JSON.parse(m[0]); }
+    if (!/bardo|brujo|cl[eé]rigo|druida|hechicer|mago/i.test(h.clase || '')) h.conjuros = { trucos: [], nivel1: [], notas: '' };
+    const arr = CAR.map(c => +h.base?.[c]).sort((a, b) => b - a).join(',');
+    pintarHoja(h);
+    if (arr !== '15,14,13,12,10,8') { $('hEstado').textContent = 'Ojo: la IA no ha usado bien la matriz estándar. Créala otra vez.'; $('bHoja').disabled = false; return; }
+    $('hEstado').textContent = 'Hoja creada. Revísala y dale a «Guardar hoja» si te vale, o cambia las indicaciones y créala otra vez.';
+  } catch (e) { $('hEstado').textContent = 'No se ha podido crear la hoja: ' + (e.message || e) + '. Prueba otra vez.'; }
+  $('bHoja').disabled = false;
+};
+$('bHojaCopiar').onclick = async () => {
+  try { await navigator.clipboard.writeText(textoHoja(hojaActual)); $('hEstado').textContent = 'Hoja copiada.'; } catch { $('hEstado').textContent = 'No se ha podido copiar.'; }
+};
+$('bHojaGuardar').onclick = async () => {
+  $('bHojaGuardar').disabled = true;
+  const { error } = await sb.rpc('test_hoja', { p_clave: clave, p_id: actual.id, p_hoja: hojaActual });
+  $('bHojaGuardar').disabled = false;
+  if (error) { $('hEstado').textContent = 'No se ha guardado: ' + error.message; return; }
+  actual.hoja = hojaActual; $('hEstado').textContent = 'Hoja guardada. La verás al volver a abrir a este jugador.';
+};
+
+// ---------- Foto ----------
+function pintarFoto(f) {
+  $('foto').classList.toggle('hidden', !f); if (f) $('foto').src = f; else $('foto').removeAttribute('src');
+  $('fotoTxt').textContent = f ? '📷 Cambiar foto' : '📷 Añadir foto del personaje';
+  $('bFotoQuitar').classList.toggle('hidden', !f);
+}
+async function guardarFoto(f) {
+  $('hEstado').textContent = f ? 'Guardando foto…' : 'Quitando foto…';
+  const { error } = await sb.rpc('test_foto', { p_clave: clave, p_id: actual.id, p_foto: f });
+  if (error) { $('hEstado').textContent = 'No se ha guardado la foto: ' + error.message; return; }
+  actual.foto = f; pintarFoto(f); $('hEstado').textContent = f ? 'Foto guardada.' : 'Foto quitada.';
+}
+$('fotoIn').onchange = async () => {
+  const file = $('fotoIn').files[0]; $('fotoIn').value = ''; if (!file) return;
+  try {
+    const img = await createImageBitmap(file);
+    const k = Math.min(1, 800 / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    await guardarFoto(cv.toDataURL('image/jpeg', 0.8));
+  } catch (e) { $('hEstado').textContent = 'No se ha podido leer la imagen.'; }
+};
+$('bFotoQuitar').onclick = () => guardarFoto(null);
+
 $('bBorrar').onclick = async () => {
   if (!confirm(`¿Borrar las respuestas de ${actual.nombre}?`)) return;
   const { error } = await sb.rpc('test_borrar', { p_clave: clave, p_id: actual.id });
