@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Respuestas del test · DM</title>
 <link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap">
 <style>
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
 .item:hover{border-color:var(--gold)}
@@ -24,6 +25,43 @@
 @media(max-width:480px){.car{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .hoja ul{margin:4px 0;padding-left:20px}
 .cargando{color:var(--gold);font:14px system-ui;margin-top:10px}
+/* Ficha estilo hoja oficial */
+.ficha{--k:#222;--ln:#555;--gr:#dcdcdc;--tinta:#1f3fa8;width:min(1060px,96vw);margin:14px 0 0 calc(50% - min(530px,48vw));color:var(--k);font:13px/1.3 Arial,Helvetica,sans-serif}
+.pag{background:#fff;border-radius:6px;padding:18px;margin-bottom:16px;box-shadow:0 2px 12px #0008}
+.t{font-family:'Patrick Hand',cursive;color:var(--tinta);font-size:17px;line-height:1.25}
+.lab{font:bold 9.5px Arial,sans-serif;text-transform:uppercase;letter-spacing:.2px;color:#222;text-align:center}
+.cab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:12px;align-items:end;margin-bottom:12px}
+.cab .logo2{font:bold 26px Georgia,serif;color:#111;line-height:1}.cab .logo2 small{display:block;font:11px Arial;color:#666;margin-top:2px}
+.campo{border-bottom:1px solid var(--ln);min-height:24px;padding:0 2px}.campo+.lab{text-align:left;font-weight:normal;font-size:9.5px;margin-top:2px}
+.cajacab{border:1.5px solid var(--k);border-radius:10px;padding:8px 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px}
+.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.gris{background:var(--gr);border-radius:12px;padding:8px}
+.izq{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;align-items:start}
+.carbox{background:#fff;border:1.5px solid var(--k);border-radius:10px;text-align:center;padding:4px 2px 0;margin-bottom:10px;position:relative}
+.carbox .lab{font-size:9px}.carbox .m{font-family:'Patrick Hand',cursive;color:var(--tinta);font-size:28px;line-height:1.3}
+.carbox .v{display:inline-block;background:#fff;border:1.5px solid var(--k);border-radius:50%;min-width:40px;padding:1px 6px;margin-bottom:-9px;position:relative;top:4px}
+.blq{background:#fff;border:1.5px solid var(--k);border-radius:10px;padding:6px 8px;margin-bottom:8px}
+.fil{display:flex;align-items:center;gap:6px;padding:2.5px 0;border-bottom:1px solid #eee}
+.fil .o{width:11px;height:11px;border:1.5px solid #333;border-radius:50%;flex:none}.fil .o.s{background:#333}.fil .o.e{background:#333;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #333}
+.fil span{flex:1}.fil .t{font-size:16px;min-width:26px;text-align:right}
+.chico{display:flex;align-items:center;gap:8px;border:1.5px solid var(--k);border-radius:10px;background:#fff;margin-bottom:8px;overflow:hidden}
+.chico .t{min-width:44px;text-align:center;font-size:20px;border-right:1.5px solid var(--k);padding:4px 0}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.tri div{background:#fff;border:1.5px solid var(--k);border-radius:12px;text-align:center;padding:6px 2px 4px}.tri .t{font-size:26px}
+.pg{background:#fff;border:1.5px solid var(--k);border-radius:10px;padding:6px 8px;margin-bottom:8px;min-height:64px;display:flex;flex-direction:column;justify-content:space-between}
+.pg .sub{color:#888;font-size:12px;text-align:center}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.circ{display:inline-flex;gap:3px;vertical-align:middle}.circ i{width:11px;height:11px;border:1.5px solid #333;border-radius:50%}
+.pers{background:#fff;border:1.5px solid var(--k);border-radius:10px;padding:6px 8px;margin-bottom:8px;min-height:74px;display:flex;flex-direction:column;justify-content:space-between}
+.pers .t{font-size:15px}
+.alto{min-height:240px;display:flex;flex-direction:column;justify-content:space-between}
+.atq{width:100%;border-collapse:collapse}.atq th{font:9px Arial;text-transform:uppercase;text-align:left;color:#333}.atq td{font-family:'Patrick Hand',cursive;color:var(--tinta);font-size:15px;padding:1px 2px;vertical-align:top}
+.lt ul{margin:0;padding-left:14px}.lt li{margin:1px 0}.lt u{text-decoration:underline}
+.p2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:12px}
+.foto2{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;background:#eee;display:block}
+.sinfoto{aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;color:#999;background:#f3f3f3;border-radius:4px}
+@media(max-width:760px){.cols,.p2,.cab{grid-template-columns:minmax(0,1fr)}.cajacab{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{body{background:#fff}main>*:not(#pDetalle),#pDetalle>*:not(.card.hojacard),.hojacard>*:not(#hoja){display:none!important}.hojacard{border:0;padding:0;margin:0;background:none}.ficha{width:100%;margin:0}.pag{box-shadow:none;page-break-after:always;padding:0}}
 </style>
 </head>
 <body>
@@ -54,7 +92,7 @@
       <div class="fila"><button id="bWa" class="sec">Copiar para WhatsApp</button><button id="bIA" class="sec">Copiar respuestas para una IA</button></div>
       <div id="dMsg" class="err"></div>
     </div>
-    <div class="card">
+    <div class="card hojacard">
       <div class="q">Hoja de personaje</div>
       <div id="fotoBox" style="text-align:center;margin-bottom:10px">
         <img id="foto" alt="Foto del personaje" class="hidden" style="max-width:100%;max-height:340px;border-radius:12px;border:1px solid var(--line)">
@@ -66,7 +104,7 @@
       <button id="bHoja">Crear hoja de personaje</button>
       <div id="hEstado" class="cargando"></div>
       <div id="hoja" class="hoja"></div>
-      <div id="hBotones" class="fila hidden"><button id="bHojaGuardar">Guardar hoja</button><button id="bHojaCopiar" class="sec">Copiar hoja</button></div>
+      <div id="hBotones" class="fila hidden"><button id="bHojaGuardar">Guardar hoja</button><button id="bHojaCopiar" class="sec">Copiar hoja</button><button id="bHojaPdf" class="sec">Imprimir / PDF</button></div>
     </div>
     <div class="card" id="dPetBox"><div class="q">Comentarios o peticiones</div><div id="dPet" class="res"></div></div>
     <div class="card"><div class="q">Respuestas</div><div id="dResp"></div></div>
@@ -195,46 +233,90 @@ function pintarHoja(h) {
   hojaActual = h;
   $('hBotones').classList.toggle('hidden', !h);
   if (!h) { $('hoja').innerHTML = ''; return; }
-  const k = calcular(h), e = esc;
-  const ul = a => lista(a).length ? '<ul>' + lista(a).map(x => `<li>${e(x)}</li>`).join('') + '</ul>' : '<p class="sug">—</p>';
-  const cj = h.conjuros || {};
-  $('hoja').innerHTML = `
-    <h3>${e(actual.nombre)}${h.nombre_personaje ? ' · ' + e(h.nombre_personaje) : ''}</h3>
-    <div class="top">
-      <div><small>Raza</small>${e(h.raza)}${h.subraza ? ' (' + e(h.subraza) + ')' : ''}</div>
-      <div><small>Clase y nivel</small>${e(h.clase)} 1</div>
-      <div><small>Subclase</small>${e(h.subclase || '—')}</div>
-      <div><small>Trasfondo</small>${e(h.trasfondo)}</div>
-      <div><small>Alineamiento</small>${e(h.alineamiento)}</div>
-      <div><small>Puntos de golpe</small>${k.pg} (d${k.dg})</div>
-      <div><small>Clase de armadura</small>${k.ca} <span class="sug">(${e(k.caTxt)})</span></div>
-      <div><small>Velocidad</small>${e(h.velocidad || '9 m')}</div>
-      <div><small>Iniciativa · Competencia</small>${fm(k.ini)} · +2</div>
-      <div><small>Percepción pasiva</small>${k.pasiva}</div>
+  const k = calcular(h), e = esc, cj = h.conjuros || {};
+  const T = x => `<span class="t">${e(x ?? '')}</span>`;
+  const NOMS = { FUE: 'Fuerza', DES: 'Destreza', CON: 'Constitución', INT: 'Inteligencia', SAB: 'Sabiduría', CAR: 'Carisma' };
+  const salvC = k.salv.map(s => String(s).trim().slice(0, 3).toUpperCase());
+  const per = lista(h.pericia).map(x => x.toLowerCase());
+  const atq = lista(h.ataques).map(a => typeof a === 'object' ? a : (() => { const m = String(a).match(/^(.*?):\s*([+-]\d+)[^,]*,\s*(?:daño\s*)?(.*)$/i); return m ? { nombre: m[1], bonif: m[2], dano: m[3] } : { nombre: String(a), bonif: '', dano: '' }; })());
+  const li = (arr, sub) => lista(arr).map(x => { const [n, ...r] = String(x).split(':'); return `<li>${r.length ? `<u>${e(n)}</u>:${e(r.join(':'))}` : e(n)}</li>`; }).join('');
+  const nombreP = h.nombre_personaje || actual.nombre;
+  const foto = /^data:image\//.test(actual.foto || '') ? `<img class="foto2" src="${e(actual.foto)}" alt="">` : '<div class="sinfoto">Sin foto</div>';
+  $('hoja').innerHTML = `<div class="ficha">
+  <div class="pag">
+    <div class="cab">
+      <div><div class="logo2">Nartex Rol<small>Hoja de personaje · Manual del Jugador 2024</small></div><div class="campo" style="margin-top:10px">${T(nombreP)}</div><div class="lab">Nombre del personaje</div></div>
+      <div class="cajacab">
+        <div><div class="campo">${T(`${h.clase} 1${h.subclase && !/^se elige/i.test(h.subclase) ? ' · ' + h.subclase : ''}`)}</div><div class="lab" style="text-align:left">Clase y nivel</div></div>
+        <div><div class="campo">${T(h.trasfondo)}</div><div class="lab" style="text-align:left">Trasfondo</div></div>
+        <div><div class="campo">${T(actual.nombre)}</div><div class="lab" style="text-align:left">Jugador</div></div>
+        <div><div class="campo">${T(h.raza + (h.subraza ? ' (' + h.subraza + ')' : ''))}</div><div class="lab" style="text-align:left">Especie</div></div>
+        <div><div class="campo">${T(h.alineamiento)}</div><div class="lab" style="text-align:left">Alineamiento</div></div>
+        <div><div class="campo">${T('0')}</div><div class="lab" style="text-align:left">Puntos de experiencia</div></div>
+      </div>
     </div>
-    <h3>Características</h3>
-    <div class="car">${CAR.map(c => `<div><small>${NOMCAR[c]}</small><b>${k.tot[c]}</b><i>${fm(mod(k.tot[c]))}</i></div>`).join('')}</div>
-    <p class="sug">Matriz estándar + trasfondo: ${CAR.map(c => `${c} ${+h.base?.[c] || 10}${+h.bonos?.[c] ? fm(+h.bonos[c]) : ''}`).join(' · ')}</p>
-    <h3>Salvaciones y habilidades</h3>
-    <p><b>Salvaciones:</b> ${k.salv.map(s => { const c = s.trim().slice(0, 3).toUpperCase(); return `${e(s)} ${CAR.includes(c) ? fm(mod(k.tot[c]) + 2) : ''}`; }).join(', ')}</p>
-    <p><b>Habilidades con competencia:</b> ${k.skills.filter(s => s.p).map(s => `${s.n} ${fm(s.v)}`).join(', ') || '—'}</p>
-    <p class="sug">Resto: ${k.skills.filter(s => !s.p).map(s => `${s.n} ${fm(s.v)}`).join(', ')}</p>
-    <p><b>Otras competencias:</b> ${e(lista(h.competencias).join('; ') || '—')}</p>
-    <p><b>Idiomas:</b> ${e(lista(h.idiomas).join(', ') || '—')}</p>
-    <h3>Ataques</h3>${ul(h.ataques)}
-    <h3>Rasgos de raza</h3>${ul(h.rasgos_raza)}
-    <h3>Rasgos de clase y trasfondo</h3>${ul(h.rasgos_clase)}
-    <h3>Dote de origen</h3>${ul(h.dote_origen)}
-    ${lista(h.maestria).length ? `<h3>Maestría con armas</h3>${ul(h.maestria)}` : ''}
-    ${(lista(cj.trucos).length || lista(cj.nivel1).length) ? `<h3>Conjuros</h3><p><b>Trucos:</b> ${e(lista(cj.trucos).join(', '))}</p><p><b>Nivel 1:</b> ${e(lista(cj.nivel1).join(', '))}</p>${cj.notas ? `<p class="sug">${e(cj.notas)}</p>` : ''}` : ''}
-    <h3>Equipo</h3>${ul(h.equipo)}
-    <h3>Personalidad</h3>
-    <p><b>Rasgo:</b> ${e(h.personalidad?.rasgo)}<br><b>Ideal:</b> ${e(h.personalidad?.ideal)}<br><b>Vínculo:</b> ${e(h.personalidad?.vinculo)}<br><b>Defecto:</b> ${e(h.personalidad?.defecto)}</p>
-    <h3>Apariencia</h3><p>${e(h.apariencia)}</p>
-    <h3>Historia</h3><p style="white-space:pre-wrap">${e(h.historia)}</p>
-    <h3>Por qué encaja con su test</h3><p>${e(h.por_que)}</p>
-    ${lista(h.alternativas).length ? `<h3>Alternativas</h3>${ul(h.alternativas)}` : ''}`;
+    <div class="cols">
+      <div>
+        <div class="gris izq">
+          <div>${CAR.map(c => `<div class="carbox"><div class="lab">${NOMS[c]}</div><div class="m">${fm(mod(k.tot[c]))}</div><span class="v t">${k.tot[c]}</span></div>`).join('')}</div>
+          <div>
+            <div class="blq">${CAR.map(c => `<div class="fil"><i class="o ${salvC.includes(c) ? 's' : ''}"></i><span>${NOMS[c]}</span>${T(fm(mod(k.tot[c]) + (salvC.includes(c) ? 2 : 0)))}</div>`).join('')}<div class="lab" style="margin-top:4px">Tiradas de salvación</div></div>
+            <div class="blq">${k.skills.map(s => `<div class="fil"><i class="o ${per.includes(s.n.toLowerCase()) ? 'e' : s.p ? 's' : ''}"></i><span>${s.n} <small style="color:#888">(${s.c})</small></span>${T(fm(s.v))}</div>`).join('')}<div class="lab" style="margin-top:4px">Habilidades</div></div>
+          </div>
+        </div>
+        <div class="chico" style="margin-top:8px">${T(k.pasiva)}<span class="lab">Sabiduría (Percepción) pasiva</span></div>
+        <div class="blq lt alto"><div class="t" style="font-size:15px"><u>Competencias:</u><br>${e(lista(h.competencias).join(', '))}<br><br><u>Idiomas:</u><br>${e(lista(h.idiomas).join(', '))}</div><div class="lab">Otras competencias e idiomas</div></div>
+      </div>
+      <div>
+        <div class="chico"><span class="t">&nbsp;</span><span class="lab">Inspiración heroica${/humano/i.test(h.raza) ? ' (Ingenioso)' : ''}</span></div>
+        <div class="chico"><span class="t">+2</span><span class="lab">Bonificador de competencia</span></div>
+        <div class="gris" style="margin-bottom:8px">
+          <div class="tri"><div>${T(k.ca)}<div class="lab">CA</div></div><div>${T(fm(k.ini))}<div class="lab">Iniciativa</div></div><div>${T(h.velocidad || '9 m')}<div class="lab">Velocidad</div></div></div>
+          <div class="pg"><div class="sub">Puntos de golpe máximos ${T(k.pg)}</div><div class="lab">Puntos de golpe actuales</div></div>
+          <div class="pg"><div></div><div class="lab">Puntos de golpe temporales</div></div>
+          <div class="dos"><div class="pg"><div class="sub">Total ${T('1d' + k.dg)}</div><div class="lab">Dados de golpe</div></div>
+            <div class="pg"><div style="font:bold 9px Arial;text-align:right">ÉXITOS <span class="circ"><i></i><i></i><i></i></span><br>FALLOS <span class="circ"><i></i><i></i><i></i></span></div><div class="lab">Salvaciones de muerte</div></div></div>
+        </div>
+        <div class="blq alto" style="min-height:190px"><div><table class="atq"><tr><th>Nombre</th><th>Bonif.</th><th>Daño/tipo</th></tr>${atq.map(a => `<tr><td>${e(a.nombre)}</td><td>${e(a.bonif)}</td><td>${e(a.dano)}</td></tr>`).join('')}</table>
+          ${(lista(cj.trucos).length || lista(cj.nivel1).length) ? `<div class="t" style="font-size:15px;margin-top:6px">${lista(cj.trucos).length ? '<u>Trucos:</u> ' + e(lista(cj.trucos).join(', ')) + '<br>' : ''}<u>Nivel 1 (2 espacios):</u> ${e(lista(cj.nivel1).join(', '))}${cj.notas ? '<br>' + e(cj.notas) : ''}</div>` : ''}</div>
+          <div class="lab">Ataques y lanzamiento de conjuros</div></div>
+        <div class="blq lt alto"><div class="t" style="font-size:15px"><ul>${li(h.equipo)}</ul></div><div class="lab">Equipo</div></div>
+      </div>
+      <div>
+        <div class="gris" style="margin-bottom:8px">
+          <div class="pers">${T(h.personalidad?.rasgo)}<div class="lab">Rasgos de personalidad</div></div>
+          <div class="pers">${T(h.personalidad?.ideal)}<div class="lab">Ideales</div></div>
+          <div class="pers">${T(h.personalidad?.vinculo)}<div class="lab">Vínculos</div></div>
+          <div class="pers">${T(h.personalidad?.defecto)}<div class="lab">Defectos</div></div>
+        </div>
+        <div class="blq lt alto" style="min-height:420px"><div class="t" style="font-size:15px">
+          <u>${e(h.raza)}${h.subraza ? ' (' + e(h.subraza) + ')' : ''}</u><ul>${li(h.rasgos_raza)}</ul>
+          <u>${e(h.clase)} nivel 1</u><ul>${li(h.rasgos_clase)}</ul>
+          ${lista(h.dote_origen).length ? `<u>Dote de origen</u><ul>${li(h.dote_origen)}</ul>` : ''}
+          ${lista(h.maestria).length ? `<u>Maestría con armas</u><ul>${li(h.maestria)}</ul>` : ''}
+        </div><div class="lab">Rasgos y atributos</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="pag">
+    <div class="cab">
+      <div><div class="campo">${T(nombreP)}</div><div class="lab" style="text-align:left">Nombre del personaje</div></div>
+      <div class="cajacab" style="grid-template-columns:minmax(0,1fr)"><div><div class="campo">${T(h.apariencia)}</div><div class="lab" style="text-align:left">Apariencia</div></div></div>
+    </div>
+    <div class="p2">
+      <div>
+        <div class="blq">${foto}<div class="lab" style="margin-top:4px">Apariencia</div></div>
+        <div class="blq alto"><div class="t" style="font-size:15px">${e(h.por_que)}${lista(h.alternativas).length ? '<br><br><u>Alternativas:</u><br>' + e(lista(h.alternativas).join(' · ')) : ''}${actual.peticion ? '<br><br><u>Petición del jugador:</u><br>' + e(actual.peticion) : ''}</div><div class="lab">Notas adicionales</div></div>
+      </div>
+      <div>
+        <div class="blq alto" style="min-height:200px"><div class="t" style="font-size:15px;white-space:pre-wrap">${e(h.historia)}</div><div class="lab">Historia del personaje</div></div>
+        <div class="blq alto" style="min-height:300px"><div class="t lt" style="font-size:15px"><ul>${li(h.rasgos_clase)}${li(h.rasgos_raza)}${li(h.dote_origen)}</ul></div><div class="lab">Rasgos</div></div>
+      </div>
+    </div>
+  </div>
+</div>`;
 }
+$('bHojaPdf').onclick = () => window.print();
 
 function textoHoja(h) {
   const k = calcular(h), cj = h.conjuros || {};
@@ -246,12 +328,12 @@ PG ${k.pg} · CA ${k.ca} · Velocidad ${h.velocidad || ''} · Iniciativa ${fm(k.
 ${CAR.map(c => `${c} ${k.tot[c]} (${fm(mod(k.tot[c]))})`).join(' · ')}
 Salvaciones: ${k.salv.join(', ')}
 Habilidades: ${k.skills.filter(s => s.p).map(s => `${s.n} ${fm(s.v)}`).join(', ')}
-Idiomas: ${lista(h.idiomas).join(', ')}` + L2('Ataques', h.ataques) + L2('Rasgos de raza', h.rasgos_raza) + L2('Rasgos de clase y trasfondo', h.rasgos_clase) + L2('Dote de origen', h.dote_origen) + L2('Maestría con armas', h.maestria) +
+Idiomas: ${lista(h.idiomas).join(', ')}` + L2('Ataques', lista(h.ataques).map(a => typeof a === 'object' ? `${a.nombre} ${a.bonif} (${a.dano})` : a)) + L2('Rasgos de raza', h.rasgos_raza) + L2('Rasgos de clase y trasfondo', h.rasgos_clase) + L2('Dote de origen', h.dote_origen) + L2('Maestría con armas', h.maestria) +
   ((lista(cj.trucos).length || lista(cj.nivel1).length) ? `\nConjuros: trucos ${lista(cj.trucos).join(', ')}; nivel 1 ${lista(cj.nivel1).join(', ')}` : '') + L2('Equipo', h.equipo) +
   `\n\nRasgo: ${h.personalidad?.rasgo || ''}\nIdeal: ${h.personalidad?.ideal || ''}\nVínculo: ${h.personalidad?.vinculo || ''}\nDefecto: ${h.personalidad?.defecto || ''}\n\nApariencia: ${h.apariencia || ''}\n\nHistoria: ${h.historia || ''}`;
 }
 
-const ESQUEMA = `{"nombre_personaje":"nombre de fantasía original (no de libros ni películas)","raza":"exactamente una de las razas del resumen","subraza":"o vacío","clase":"exactamente una de las clases del resumen","subclase":"Se elige a nivel 3 (sugerencia: X)","trasfondo":"uno del resumen","dote_origen":["dote del trasfondo: efecto breve","(humano) dote extra"],"maestria":["arma: propiedad de maestría"],"alineamiento":"p. ej. Neutral bueno","base":{"FUE":0,"DES":0,"CON":0,"INT":0,"SAB":0,"CAR":0},"bonos":{"FUE":0,"DES":0,"CON":0,"INT":0,"SAB":0,"CAR":0,"_nota":"solo +2/+1 o +1/+1/+1 en las 3 del trasfondo"},"habilidades":["nombres exactos de las habilidades con competencia: de clase + trasfondo + raza"],"pericia":[],"competencias":["armaduras, armas, herramientas"],"idiomas":["Común","..."],"armadura":"una de: ninguna, acolchada, cuero, cuero tachonado, pieles, camisote de mallas, cota de escamas, coraza, semiplacas, cota de anillas, cota de mallas, bandas, placas","escudo":false,"velocidad":"9 m","ataques":["Arma: +X al ataque, daño 1d8+Y tipo"],"rasgos_raza":["Rasgo: explicación breve"],"rasgos_clase":["Rasgo: explicación breve (incluye el rasgo del trasfondo)"],"conjuros":{"trucos":[],"nivel1":[],"notas":"CD y bonificador de ataque de conjuro"},"equipo":["..."],"personalidad":{"rasgo":"","ideal":"","vinculo":"","defecto":""},"apariencia":"3-4 frases","historia":"5-8 frases","por_que":"2-4 frases relacionando su test con la elección","alternativas":["2 alternativas cortas de raza/clase"]}`;
+const ESQUEMA = `{"nombre_personaje":"nombre de fantasía original (no de libros ni películas)","raza":"exactamente una de las razas del resumen","subraza":"o vacío","clase":"exactamente una de las clases del resumen","subclase":"Se elige a nivel 3 (sugerencia: X)","trasfondo":"uno del resumen","dote_origen":["dote del trasfondo: efecto breve","(humano) dote extra"],"maestria":["arma: propiedad de maestría"],"alineamiento":"p. ej. Neutral bueno","base":{"FUE":0,"DES":0,"CON":0,"INT":0,"SAB":0,"CAR":0},"bonos":{"FUE":0,"DES":0,"CON":0,"INT":0,"SAB":0,"CAR":0,"_nota":"solo +2/+1 o +1/+1/+1 en las 3 del trasfondo"},"habilidades":["nombres exactos de las habilidades con competencia: de clase + trasfondo + raza"],"pericia":[],"competencias":["armaduras, armas, herramientas"],"idiomas":["Común","..."],"armadura":"una de: ninguna, acolchada, cuero, cuero tachonado, pieles, camisote de mallas, cota de escamas, coraza, semiplacas, cota de anillas, cota de mallas, bandas, placas","escudo":false,"velocidad":"9 m","ataques":[{"nombre":"Espada corta","bonif":"+5","dano":"1d6+3 perforante"}],"rasgos_raza":["Rasgo: explicación breve"],"rasgos_clase":["Rasgo: explicación breve (incluye el rasgo del trasfondo)"],"conjuros":{"trucos":[],"nivel1":[],"notas":"CD y bonificador de ataque de conjuro"},"equipo":["..."],"personalidad":{"rasgo":"","ideal":"","vinculo":"","defecto":""},"apariencia":"3-4 frases","historia":"5-8 frases","por_que":"2-4 frases relacionando su test con la elección","alternativas":["2 alternativas cortas de raza/clase"]}`;
 
 $('bHoja').onclick = async () => {
   const r = actual;
@@ -299,7 +381,7 @@ async function guardarFoto(f) {
   $('hEstado').textContent = f ? 'Guardando foto…' : 'Quitando foto…';
   const { error } = await sb.rpc('test_foto', { p_clave: clave, p_id: actual.id, p_foto: f });
   if (error) { $('hEstado').textContent = 'No se ha guardado la foto: ' + error.message; return; }
-  actual.foto = f; pintarFoto(f); $('hEstado').textContent = f ? 'Foto guardada.' : 'Foto quitada.';
+  actual.foto = f; pintarFoto(f); if (hojaActual) pintarHoja(hojaActual); $('hEstado').textContent = f ? 'Foto guardada.' : 'Foto quitada.';
 }
 $('fotoIn').onchange = async () => {
   const file = $('fotoIn').files[0]; $('fotoIn').value = ''; if (!file) return;
