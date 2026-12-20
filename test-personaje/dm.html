@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Respuestas del test · DM</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
+.item:hover{border-color:var(--gold)}
+.tag{font:12px system-ui;padding:3px 8px;border-radius:20px;background:#3a2e24;color:var(--mut);white-space:nowrap}
+.tag.nuevo{background:var(--red);color:#fff}.tag.hecho{background:#33502a;color:#cfe8b8}
+.resp{font:14px system-ui;margin:4px 0}.resp b{color:var(--gold)}
+.cnt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.cnt span{font:13px system-ui;background:#120e0b;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.cnt span.top{border-color:var(--gold);color:var(--gold)}
+.sug{font:14px system-ui;color:var(--mut)}.sug b{color:var(--txt)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Respuestas del test</h1>
+  <p class="sub">Solo para el DM.</p>
+
+  <section id="pLogin" class="card">
+    <input id="pass" type="password" placeholder="Contraseña del DM" autocomplete="current-password">
+    <button id="bLogin">Entrar</button>
+    <div id="eLogin" class="err"></div>
+  </section>
+
+  <section id="pLista" class="hidden">
+    <div class="fila"><button id="bAct" class="sec">Actualizar</button><button id="bSalir" class="sec">Salir</button></div>
+    <div id="lista"></div>
+  </section>
+
+  <section id="pDetalle" class="hidden">
+    <button id="bVolver" class="sec">← Volver a la lista</button>
+    <h2 id="dNombre"></h2>
+    <div class="card"><div class="q">Recuento</div><div id="dCnt" class="cnt"></div><div id="dSug" class="sug"></div></div>
+    <div class="card">
+      <div class="q">Personaje que le ha salido</div>
+      <p class="sug" style="margin-top:0">Lo que escribas aquí lo verá el jugador al volver a su página del test.</p>
+      <textarea id="dRes" placeholder="Ej.: Firbolg druida (Círculo de la Luna). Guardián de la naturaleza que protege a su grupo como a su manada…"></textarea>
+      <button id="bGuardar">Guardar y mostrárselo</button>
+      <div class="fila"><button id="bWa" class="sec">Copiar para WhatsApp</button><button id="bIA" class="sec">Copiar respuestas para una IA</button></div>
+      <div id="dMsg" class="err"></div>
+    </div>
+    <div class="card" id="dPetBox"><div class="q">Comentarios o peticiones</div><div id="dPet" class="res"></div></div>
+    <div class="card"><div class="q">Respuestas</div><div id="dResp"></div></div>
+    <button id="bBorrar" class="sec" style="border-color:#a3262a;color:#ff8a80">Borrar estas respuestas</button>
+  </section>
+</main>
+
+<script src="../config.js"></script>
+<script src="preguntas.js"></script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+const C = window.NARTEX_CONFIG;
+const sb = createClient(C.url, C.key, { auth: { persistSession: false } });
+let clave = '';
+try { clave = sessionStorage.getItem('nartexDM') || ''; } catch {}
+const $ = id => document.getElementById(id);
+const P = window.TEST_PREGUNTAS, L = window.LETRAS;
+const ver = s => ['pLogin', 'pLista', 'pDetalle'].forEach(x => $(x).classList.toggle('hidden', x !== s));
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fecha = t => new Date(t).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+// Guía de interpretación (sistema de letras que preparaste con ChatGPT)
+const ARQ = {
+  A: ['Protagonista de acción', 'Bárbaro, Guerrero, Paladín, Hechicero de daño', 'Semiorco, Humano, Dracónido', 'Daño frontal'],
+  B: ['Social / adaptable', 'Bardo, Explorador, Druida', 'Elfo, Mediano, Semielfo', 'Habilidades / sigilo'],
+  C: ['Analítico / estratégico', 'Mago, Artífice, Pícaro táctico', 'Gnomo, Alto elfo, Tiefling', 'Control / magia'],
+  D: ['Intenso / individualista', 'Brujo, Monje, Hechicero', 'Tiefling, Drow, Humano', 'Control / magia'],
+  E: ['Protector / soporte', 'Clérigo, Paladín, Druida', 'Enano, Aasimar, Firbolg', 'Apoyo'],
+  F: ['Caótico / creativo', 'Bardo, Pícaro, Hechicero salvaje', 'Gnomo, Tiefling, Mediano', 'Habilidades / sigilo'],
+};
+
+let filas = [], actual = null;
+
+async function cargar() {
+  const { data, error } = await sb.rpc('test_listar', { p_clave: clave });
+  if (error) { $('lista').innerHTML = `<p class="err">No puedo leer las respuestas: ${esc(error.message)}. ¿Has pegado el SQL del test en Supabase?</p>`; return; }
+  filas = data;
+  $('lista').innerHTML = data.length ? data.map((r, i) =>
+    `<div class="card item" data-i="${i}"><div><b>${esc(r.nombre)}</b><br><span class="sug">${fecha(r.creado)}</span></div>` +
+    (r.peticion ? '<span class="tag">Con petición</span> ' : '') + `<span class="tag ${r.resultado ? 'hecho' : 'nuevo'}">${r.resultado ? 'Respondido' : 'Pendiente'}</span></div>`).join('')
+    : '<p class="sub">Todavía no ha contestado nadie.</p>';
+}
+$('lista').onclick = e => { const it = e.target.closest('.item'); if (it) abrir(filas[+it.dataset.i]); };
+
+function recuento(resp) {
+  const c = {}; for (const l of L) c[l] = 0;
+  resp.forEach(l => { if (c[l] !== undefined) c[l]++; });
+  return Object.entries(c).sort((a, b) => b[1] - a[1]);
+}
+
+function abrir(r) {
+  actual = r; ver('pDetalle'); scrollTo(0, 0);
+  $('dNombre').textContent = `${r.nombre} · ${fecha(r.creado)}`;
+  const rc = recuento(r.respuestas);
+  const max = rc[0][1];
+  $('dCnt').innerHTML = rc.map(([l, v]) => `<span class="${v === max && v ? 'top' : ''}">${l}: ${v}</span>`).join('');
+  const [p1, p2] = rc;
+  const s = (l) => `<b>${l} · ${ARQ[l][0]}</b><br>Clases: ${ARQ[l][1]}<br>Razas: ${ARQ[l][2]}<br>Rol: ${ARQ[l][3]}`;
+  $('dSug').innerHTML = `Principal: ${s(p1[0])}<br><br>Secundario: ${s(p2[0])}`;
+  $('dResp').innerHTML = r.respuestas.map((l, i) => {
+    const [q, ops] = P[i] || ['?', []];
+    return `<div class="resp">${i + 1}. ${esc(q)}<br><b>${l})</b> ${esc(ops[L.indexOf(l)] || '')}</div>`;
+  }).join('');
+  $('dPet').textContent = r.peticion || ''; $('dPetBox').classList.toggle('hidden', !r.peticion);
+  $('dRes').value = r.resultado || ''; $('dMsg').textContent = '';
+}
+
+async function copiar(txt, ok) {
+  try { await navigator.clipboard.writeText(txt); $('dMsg').innerHTML = `<span class="ok">${ok}</span>`; }
+  catch { prompt('Copia este texto:', txt); }
+}
+$('bWa').onclick = () => {
+  const url = location.href.replace(/dm\.html.*$/, '') + '?id=' + actual.id;
+  copiar(`¡${actual.nombre}! Ya tengo tu personaje del test:\n\n${$('dRes').value.trim()}\n\nLo tienes también aquí: ${url}`, 'Copiado. Pégalo en WhatsApp.');
+};
+$('bIA').onclick = () => {
+  const txt = `Soy Dungeon Master de D&D 5e. Este es el resultado del test de creación de personaje de mi jugador ${actual.nombre}. Dime qué clase, subclase, raza y trasfondo le encajan y por qué.\n\n` +
+    actual.respuestas.map((l, i) => `${i + 1}. ${P[i][0]} → ${l}) ${P[i][1][L.indexOf(l)]}`).join('\n') + (actual.peticion ? `\n\nPeticiones del jugador (tenlas muy en cuenta): ${actual.peticion}` : '');
+  copiar(txt, 'Copiado. Pégalo en Claude o ChatGPT.');
+};
+$('bGuardar').onclick = async () => {
+  const res = $('dRes').value.trim();
+  $('bGuardar').disabled = true;
+  const { error } = await sb.rpc('test_resultado', { p_clave: clave, p_id: actual.id, p_resultado: res });
+  $('bGuardar').disabled = false;
+  if (error) { $('dMsg').textContent = 'No se ha guardado: ' + error.message; return; }
+  actual.resultado = res || null;
+  $('dMsg').innerHTML = '<span class="ok">Guardado. El jugador ya lo ve en su página.</span>';
+};
+$('bBorrar').onclick = async () => {
+  if (!confirm(`¿Borrar las respuestas de ${actual.nombre}?`)) return;
+  const { error } = await sb.rpc('test_borrar', { p_clave: clave, p_id: actual.id });
+  if (error) { $('dMsg').textContent = 'No se ha borrado: ' + error.message; return; }
+  ver('pLista'); cargar();
+};
+$('bVolver').onclick = () => { ver('pLista'); cargar(); };
+$('bAct').onclick = cargar;
+$('bSalir').onclick = () => { clave = ''; try { sessionStorage.removeItem('nartexDM'); } catch {} ver('pLogin'); };
+$('bLogin').onclick = async () => {
+  $('eLogin').textContent = '';
+  const { data, error } = await sb.rpc('test_listar', { p_clave: $('pass').value });
+  if (error) { $('eLogin').textContent = /clave/i.test(error.message) ? 'Contraseña incorrecta.' : 'No se ha podido entrar: ' + error.message; return; }
+  clave = $('pass').value; try { sessionStorage.setItem('nartexDM', clave); } catch {}
+  ver('pLista'); cargar();
+};
+$('pass').onkeydown = e => { if (e.key === 'Enter') $('bLogin').click(); };
+
+if (clave) { ver('pLista'); cargar(); } else ver('pLogin');
+setInterval(() => { if (!$('pLista').classList.contains('hidden')) cargar(); }, 60000);
+</script>
+</body>
+</html>
